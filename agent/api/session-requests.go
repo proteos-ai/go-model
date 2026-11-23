@@ -15,6 +15,15 @@ type CreateSessionRequest struct {
 	AgentKey    string                      `json:"agent_key" validate:"required"`
 	Title       *string                     `json:"title,omitempty"`
 	ClientTools []agentmodel.ClientToolSpec `json:"client_tools,omitempty"`
+	// VoiceInstructions replace the voice assistant's instructions in the voice
+	// sessions of this session, at most 40,000 characters. {{delegate}} and
+	// {{do_not_delegate}} in them stand for the words the voice model in use is
+	// told to hand a request over with, and not to. No response or event returns
+	// them.
+	VoiceInstructions string `json:"voice_instructions,omitempty"`
+	// IsVoiceRecorded has the voice provider record the voice sessions of this
+	// session (see the voice recording route).
+	IsVoiceRecorded bool `json:"is_voice_recorded,omitempty"`
 }
 
 // AppendEventRequest posts a client event onto a session. Payload is raw JSON: it

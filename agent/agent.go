@@ -43,6 +43,9 @@ type Agent struct {
 	// the first message of each session they own, and records where each of their
 	// sessions left off. Notes live in the person's own knowledge space.
 	HasMemory bool `json:"has_memory"`
+	// VoiceStyle is when the agent's voice speaks in a voice session (see
+	// VoiceStyle).
+	VoiceStyle VoiceStyle `json:"voice_style"`
 	// Runtime is what runs this agent's sessions (see Runtime). A session keeps
 	// the runtime the agent had when the session was created.
 	Runtime   Runtime        `json:"runtime"`

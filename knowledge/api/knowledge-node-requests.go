@@ -9,7 +9,7 @@ import (
 
 type CreateKnowledgeNodeRequest struct {
 	Title   string `json:"title" validate:"required"`
-	Type    string `json:"type" validate:"required,oneof=markdown file url"`
+	Type    string `json:"type" validate:"required,oneof=markdown file url whiteboard"`
 	Status  string `json:"status" validate:"required,oneof=draft published archived"`
 	Content string `json:"content"`
 	// SpaceSlug files the node into a space at creation. Optional: omitted means

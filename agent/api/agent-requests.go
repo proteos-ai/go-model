@@ -22,6 +22,8 @@ type CreateAgentRequest struct {
 	HasMemory    bool                   `json:"has_memory"`
 	// Runtime defaults to agentmodel.DefaultRuntime when omitted.
 	Runtime agentmodel.Runtime `json:"runtime"`
+	// VoiceStyle defaults to agentmodel.DefaultVoiceStyle when omitted.
+	VoiceStyle agentmodel.VoiceStyle `json:"voice_style"`
 }
 
 type UpdateAgentRequest struct {
@@ -39,6 +41,7 @@ type UpdateAgentRequest struct {
 	HasWorkspace *bool                   `json:"has_workspace,omitempty"`
 	HasMemory    *bool                   `json:"has_memory,omitempty"`
 	Runtime      *agentmodel.Runtime     `json:"runtime,omitempty"`
+	VoiceStyle   *agentmodel.VoiceStyle  `json:"voice_style,omitempty"`
 }
 
 type GetManyAgentsQuery struct {

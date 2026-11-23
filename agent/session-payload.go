@@ -287,19 +287,25 @@ type VoiceRequestPayload struct {
 
 func (VoiceRequestPayload) isEventPayload() {}
 
-// VoiceStartedPayload is a session.voice_started body.
+// VoiceStartedPayload is a session.voice_started body. TransferredFromSessionId
+// is set when voice was not entered here but came with the person: the session
+// they were handed over from, or handed back from.
 type VoiceStartedPayload struct {
-	VoiceSessionId string `json:"voice_session_id"`
+	VoiceSessionId           string `json:"voice_session_id"`
+	TransferredFromSessionId string `json:"transferred_from_session_id,omitempty"`
 }
 
 func (VoiceStartedPayload) isEventPayload() {}
 
 // VoiceEndedPayload is a session.voice_ended body: why the voice session ended
 // and how long the voice provider says it lasted (nil when nobody learned it).
+// With the reason transferred the voice session goes on in
+// TransferredToSessionId, and no duration is known yet.
 type VoiceEndedPayload struct {
-	VoiceSessionId  string         `json:"voice_session_id"`
-	EndReason       VoiceEndReason `json:"end_reason"`
-	DurationSeconds *int64         `json:"duration_seconds"`
+	VoiceSessionId         string         `json:"voice_session_id"`
+	EndReason              VoiceEndReason `json:"end_reason"`
+	DurationSeconds        *int64         `json:"duration_seconds"`
+	TransferredToSessionId string         `json:"transferred_to_session_id,omitempty"`
 }
 
 func (VoiceEndedPayload) isEventPayload() {}
@@ -349,7 +355,8 @@ type SessionRunningPayload struct {
 func (SessionRunningPayload) isEventPayload() {}
 
 // EmptyPayload is the body of events that carry no fields (user.interrupt,
-// session.status_terminated, session.status_ended). Marshals to `{}`.
+// session.status_terminated, session.status_ended).
+// Marshals to `{}`.
 type EmptyPayload struct{}
 
 func (EmptyPayload) isEventPayload() {}

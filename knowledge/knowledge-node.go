@@ -68,10 +68,13 @@ const (
 	NodeTypeMarkdown = "markdown"
 	NodeTypeFile     = "file"
 	NodeTypeUrl      = "url"
+	// NodeTypeWhiteboard is a saved whiteboard: file_id points at the
+	// Excalidraw scene file, one storage version per save.
+	NodeTypeWhiteboard = "whiteboard"
 )
 
 // NodeTypes is the closed set of KnowledgeNode.Type values.
-var NodeTypes = []string{NodeTypeMarkdown, NodeTypeFile, NodeTypeUrl}
+var NodeTypes = []string{NodeTypeMarkdown, NodeTypeFile, NodeTypeUrl, NodeTypeWhiteboard}
 
 const (
 	NodeStatusDraft     = "draft"

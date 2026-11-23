@@ -170,6 +170,11 @@ var platformEntities = []PlatformEntity{
 	// work: screenshots, recordings and written feedback — ink-annotated
 	// frames kept as data. Mass noun: the slug has no plural form.
 	{Slug: EntitySlugDiscoveryEvidence, Name: "Discovery Evidence"},
+	// Interview definitions: what an admin writes for an agent to conduct (an
+	// objective plus questions) and who is invited. The interviews themselves
+	// have no slug of their own: whoever reads a definition reads its
+	// interviews, and a participant reaches their own by identity.
+	{Slug: EntitySlugDiscoveryInterviewDefinitions, Name: "Discovery Interview Definitions"},
 }
 
 // The knowledge entity slugs, named because code keys off them rather than only
@@ -286,6 +291,10 @@ func IsReservedTableName(slug string) bool {
 // discovery-service's slug, named because its middleware and repository key off
 // it (the scoped-by-default gate and the owner predicate).
 const EntitySlugDiscoveryEvidence = "discovery-evidence"
+
+// discovery-service's interview-definitions slug, named because its route
+// gate and its repository's owner predicate key off it.
+const EntitySlugDiscoveryInterviewDefinitions = "discovery-interview-definitions"
 
 // data-service's record-drafts slug, named because its route gate keys off it.
 const EntitySlugRecordDrafts = "record-drafts"

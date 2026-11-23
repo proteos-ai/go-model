@@ -20,7 +20,8 @@ import (
 type VoiceSession struct {
 	Id    string `json:"id"`
 	OrgId string `json:"org_id"`
-	// SessionId is the agent session the person talks to.
+	// SessionId is the agent session the person talks to. A hand-over moves the
+	// voice session to the session the person is handed to, and back.
 	SessionId string             `json:"session_id"`
 	Status    VoiceSessionStatus `json:"status"`
 	// EndReason is why it ended; nil while it is active.
@@ -30,10 +31,14 @@ type VoiceSession struct {
 	// itself. A page that ended the session without it (it went away) leaves the
 	// time since voice was entered. Nil when this server ended the session and
 	// the provider no longer says. The provider's usage stays the billing truth.
-	DurationSeconds *int64         `json:"duration_seconds"`
-	CreatedBy       common.UserRef `json:"created_by"`
-	CreatedAt       time.Time      `json:"created_at"`
-	EndedAt         *time.Time     `json:"ended_at"`
+	DurationSeconds *int64 `json:"duration_seconds"`
+	// StandbySeconds is how much of DurationSeconds the voice model was paused:
+	// nobody spoke, and the provider bills that time at its lower standby rate.
+	// Nil when nobody learned it.
+	StandbySeconds *int64         `json:"standby_seconds"`
+	CreatedBy      common.UserRef `json:"created_by"`
+	CreatedAt      time.Time      `json:"created_at"`
+	EndedAt        *time.Time     `json:"ended_at"`
 }
 
 // VoiceSessionStatus is where a voice session stands.
@@ -64,6 +69,11 @@ const (
 	// VoiceEndReasonSuperseded: voice was entered again while this session was
 	// still active, and this server closed it. Never reported by a page.
 	VoiceEndReasonSuperseded VoiceEndReason = "superseded"
+	// VoiceEndReasonTransferred: the person was handed over to another session
+	// and the voice session went with them. It is the reason of the
+	// session.voice_ended in the log of the session they left; the voice session
+	// itself stays active. Never reported by a page.
+	VoiceEndReasonTransferred VoiceEndReason = "transferred"
 )
 
 var VoiceEndReasons = []VoiceEndReason{
@@ -74,6 +84,7 @@ var VoiceEndReasons = []VoiceEndReason{
 	VoiceEndReasonBrowserLeft,
 	VoiceEndReasonProviderClosed,
 	VoiceEndReasonSuperseded,
+	VoiceEndReasonTransferred,
 }
 
 func (VoiceEndReason) Enum() []interface{} {

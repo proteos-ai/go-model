@@ -39,11 +39,19 @@ type Session struct {
 	// Usage is the running token total across the whole session, projected from the
 	// span.model_request_end events (recomputed from the log on each). Persisted as
 	// the `usage` jsonb; zero-valued until the first model request closes.
-	Usage     SessionUsage   `json:"usage"`
-	CreatedAt time.Time      `json:"created_at" sortable:""`
-	CreatedBy common.UserRef `json:"created_by"`
-	UpdatedAt time.Time      `json:"updated_at" sortable:""`
-	UpdatedBy common.UserRef `json:"updated_by"`
+	Usage SessionUsage `json:"usage"`
+	// VoiceInstructions replace the voice assistant's instructions in the voice
+	// sessions of this session (see api.CreateSessionRequest). Given at create
+	// and never changed; empty for a session created without any. Never on the
+	// wire: no response or event returns them.
+	VoiceInstructions string `json:"-"`
+	// IsVoiceRecorded is whether the voice provider records the voice sessions
+	// of this session. Set at create and never changed.
+	IsVoiceRecorded bool           `json:"is_voice_recorded"`
+	CreatedAt       time.Time      `json:"created_at" sortable:""`
+	CreatedBy       common.UserRef `json:"created_by"`
+	UpdatedAt       time.Time      `json:"updated_at" sortable:""`
+	UpdatedBy       common.UserRef `json:"updated_by"`
 }
 
 // SessionUsage is the rolled-up token accounting for a session: the sum of every

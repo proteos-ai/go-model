@@ -1,6 +1,10 @@
 package conversationapi
 
-import "time"
+import (
+	"time"
+
+	conversationmodel "go.proteos.ai/model/conversation"
+)
 
 // NotificationTemplateKey names one platform notification: a mail the platform
 // mailbox sends a platform user about something that happened in their org.
@@ -20,6 +24,10 @@ const (
 	// is off their calendar: the person cancelled it, or moved it to a time
 	// another host takes. Data: SchedulingLinkCancelledData.
 	NotificationTemplateSchedulingLinkCancelled NotificationTemplateKey = "scheduling_link_cancelled"
+	// NotificationTemplateDiscoveryInterviewInvitation asks a person to take a
+	// discovery interview, or reminds them of it. Data:
+	// DiscoveryInterviewInvitationData.
+	NotificationTemplateDiscoveryInterviewInvitation NotificationTemplateKey = "discovery_interview_invitation"
 )
 
 // SendNotificationRequest is the body of the internal (X-Internal-Token)
@@ -36,6 +44,21 @@ type SendNotificationRequest struct {
 	TemplateKey    NotificationTemplateKey `json:"template_key" validate:"required"`
 	Data           map[string]any          `json:"data"`
 	DedupeKey      string                  `json:"dedupe_key" validate:"required"`
+}
+
+// SendNotificationMessageRequest is the body of the authenticated
+// POST /conversations/v1/notifications: a notification whose words the caller
+// wrote (a workflow's Notify User node), not a platform template. The org is
+// the caller's token org, never the body; the recipient must be a member.
+//
+// Content is text and/or html blocks, as on a send; html is held to the
+// stored-mail policy and an html-only body gets a derived text part.
+// DedupeKey works as on SendNotificationRequest.
+type SendNotificationMessageRequest struct {
+	PlatformUserId string                           `json:"platform_user_id" validate:"required"`
+	Subject        string                           `json:"subject" validate:"required,max=998"`
+	Content        []conversationmodel.ContentBlock `json:"content" validate:"required,min=1"`
+	DedupeKey      string                           `json:"dedupe_key" validate:"required,max=512"`
 }
 
 // SendNotificationResponse reports what the send produced. A duplicate carries
@@ -88,4 +111,23 @@ type SchedulingLinkCancelledData struct {
 	IsMovedToAnotherHost bool `json:"is_moved_to_another_host"`
 	// CalendarUrl opens the host's calendar on the day the meeting was on.
 	CalendarUrl string `json:"calendar_url"`
+}
+
+// DiscoveryInterviewInvitationData is the data of
+// NotificationTemplateDiscoveryInterviewInvitation: what the person is told
+// about the interview before they open it. The interview's objective and
+// questions are not part of it.
+type DiscoveryInterviewInvitationData struct {
+	// Title and Description are the definition's, as the participant sees
+	// them.
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	// ExpectedDurationMinutes is omitted from the mail when 0.
+	ExpectedDurationMinutes int `json:"expected_duration_minutes"`
+	// RequesterName is who asks for the interview; empty when unknown.
+	RequesterName string `json:"requester_name"`
+	// InterviewUrl opens the interview in the web app.
+	InterviewUrl string `json:"interview_url"`
+	// IsReminder: the person was invited before and has not finished.
+	IsReminder bool `json:"is_reminder"`
 }

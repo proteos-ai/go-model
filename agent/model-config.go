@@ -29,4 +29,7 @@ type ModelInfo struct {
 	// ContextWindow is how many tokens one request to the model can hold, input
 	// and output together. Zero when it is not known.
 	ContextWindow int64 `json:"context_window,omitempty"`
+	// SupportsImages is whether the model reads images and PDFs sent with the
+	// conversation. A model that does not gets a note naming each file instead.
+	SupportsImages bool `json:"supports_images"`
 }

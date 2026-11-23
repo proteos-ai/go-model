@@ -23,7 +23,7 @@ type SearchNodesRequest struct {
 	MatchMode string `json:"match_mode" validate:"omitempty,oneof=hybrid semantic keyword"`
 	// Filters. LabelIds matches nodes carrying ANY of the given labels; LinkedToId
 	// matches nodes connected (in either direction) to that node.
-	Type       *string  `json:"type,omitempty" validate:"omitempty,oneof=markdown file url"`
+	Type       *string  `json:"type,omitempty" validate:"omitempty,oneof=markdown file url whiteboard"`
 	Status     *string  `json:"status,omitempty" validate:"omitempty,oneof=draft published archived"`
 	LabelIds   []string `json:"label_ids,omitempty"`
 	LinkedToId *string  `json:"linked_to_id,omitempty"`

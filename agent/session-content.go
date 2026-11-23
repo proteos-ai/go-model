@@ -33,11 +33,13 @@ type ContentBlock struct {
 }
 
 // ResultBlock is one block of a tool result. Unlike message file blocks, an
-// image nests its file under `image`; json carries an arbitrary raw object.
+// image nests its file under `image`, and any other stored file (a PDF) under
+// `file`; json carries an arbitrary raw object.
 type ResultBlock struct {
-	Type  string          `json:"type"` // text | image | json
+	Type  string          `json:"type"` // text | image | file | json
 	Text  string          `json:"text,omitempty"`
 	Image *FileBlock      `json:"image,omitempty"`
+	File  *FileBlock      `json:"file,omitempty"`
 	Json  json.RawMessage `json:"json,omitempty"`
 }
 
