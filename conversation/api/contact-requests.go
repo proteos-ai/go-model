@@ -97,13 +97,24 @@ type RecordPermissionEventRequest struct {
 	// email address, a phone number) when the caller does not know its id.
 	// Refused with 400 when the contact has no such address. Ignored when
 	// ContactAddressId is set.
-	Address    string                                  `json:"address,omitempty"`
-	Event      conversationmodel.PermissionEventType   `json:"event" binding:"required"`
+	Address string                                `json:"address,omitempty"`
+	Event   conversationmodel.PermissionEventType `json:"event" binding:"required"`
+	// Purpose narrows the event to one purpose; empty = all purposes. An
+	// opt_out for transactional is refused (400 purpose_not_opt_outable).
+	Purpose    conversationmodel.Purpose               `json:"purpose,omitempty"`
 	Basis      string                                  `json:"basis"`
 	Source     conversationmodel.PermissionEventSource `json:"source"`
 	OccurredAt *time.Time                              `json:"occurred_at"`
 	Note       string                                  `json:"note"`
 	Evidence   map[string]any                          `json:"evidence"`
+}
+
+// ListPermissionEventsResponse is a contact's whole permission ledger, newest
+// first by occurred_at, with the consent state of each opt-outable purpose
+// derived from it.
+type ListPermissionEventsResponse struct {
+	Data     []conversationmodel.ContactPermissionEvent `json:"data"`
+	Purposes []conversationmodel.ContactPurposeStatus   `json:"purposes"`
 }
 
 // BlockContactRequest optionally scopes a block/unblock to one address; empty

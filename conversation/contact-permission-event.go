@@ -24,6 +24,8 @@ type ContactPermissionEvent struct {
 	// out"); empty = contact-level (all channels).
 	ContactAddressId string              `json:"contact_address_id,omitempty"`
 	Event            PermissionEventType `json:"event"`
+	// Purpose narrows a consent event to one purpose; empty = all purposes.
+	Purpose Purpose `json:"purpose,omitempty"`
 	// Basis is the legal basis the event asserts (consent, legitimate_interest,
 	// contract, erasure, …). Free-form string, snake_case by convention.
 	Basis  string                `json:"basis,omitempty"`
@@ -38,4 +40,19 @@ type ContactPermissionEvent struct {
 	Evidence  map[string]any `json:"evidence,omitempty"`
 	CreatedAt time.Time      `json:"created_at"`
 	CreatedBy common.UserRef `json:"created_by"`
+}
+
+// ContactPurposeStatus is the consent state of one contact for one purpose,
+// derived from the ledger: the contact-level events for that purpose and for
+// all purposes, latest occurred_at wins. Not stored.
+type ContactPurposeStatus struct {
+	Purpose Purpose       `json:"purpose"`
+	Status  ConsentStatus `json:"status"`
+	// DecidedByEventId is the ledger event that set Status; empty when unknown.
+	DecidedByEventId string `json:"decided_by_event_id,omitempty"`
+	// IsInherited is true when that event applies to all purposes.
+	IsInherited bool `json:"is_inherited"`
+	// OptedOutAddressIds lists the addresses opted out for this purpose (or for
+	// all purposes) on their own scope, which the contact-level status hides.
+	OptedOutAddressIds []string `json:"opted_out_address_ids"`
 }

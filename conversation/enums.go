@@ -607,6 +607,31 @@ const (
 	PermissionEventUnblock PermissionEventType = "unblock"
 )
 
+// Purpose is why a message is sent — the unit a person consents to. A fixed
+// set: values may be added, never removed. On a permission event, an empty
+// purpose means all purposes.
+type Purpose string
+
+const (
+	// PurposeTransactional: login codes, password resets, invoices, order and
+	// booking confirmations. Cannot be opted out; only blocks and erasure stop
+	// it.
+	PurposeTransactional Purpose = "transactional"
+	// PurposeService: onboarding, usage tips, release notes for what the
+	// person uses, satisfaction surveys.
+	PurposeService Purpose = "service"
+	// PurposeSales: 1:1 prospecting and sequences.
+	PurposeSales Purpose = "sales"
+	// PurposeMarketing: offers, launches, events and webinars.
+	PurposeMarketing Purpose = "marketing"
+	// PurposeNewsletter: the recurring newsletter.
+	PurposeNewsletter Purpose = "newsletter"
+)
+
+// Purposes lists every purpose in display order.
+var Purposes = []Purpose{PurposeTransactional, PurposeService, PurposeSales,
+	PurposeMarketing, PurposeNewsletter}
+
 // PermissionEventSource records where a permission event came from. import is
 // special-cased in derivation: an imported opt_in never overrides an existing
 // opt_out (imports cannot prove recency).
