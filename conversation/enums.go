@@ -1253,3 +1253,17 @@ const (
 	EmailSignatureAppliesToNew   EmailSignatureAppliesTo = "new"
 	EmailSignatureAppliesToReply EmailSignatureAppliesTo = "reply"
 )
+
+// MessageTemplateKind says what a message template holds: a whole message
+// (subject and body) to start a step, a reply or a new email from, or a
+// snippet, a piece of a body inserted where the cursor is.
+type MessageTemplateKind string
+
+const (
+	MessageTemplateKindMessage MessageTemplateKind = "message"
+	MessageTemplateKindSnippet MessageTemplateKind = "snippet"
+	// MessageTemplateKindLayout is the frame of a designed email: html (and
+	// optionally text) with `{{ content }}` where the body goes. A send names
+	// it with `layout`; it is never sent on its own.
+	MessageTemplateKindLayout MessageTemplateKind = "layout"
+)

@@ -127,6 +127,9 @@ var platformEntities = []PlatformEntity{
 	// Email signatures: the organisation's and each person's own, added below
 	// an email's body at send.
 	{Slug: "email-signatures", Name: "Email Signatures"},
+	// Message templates: reusable messages and snippets, the organisation's
+	// and each person's own.
+	{Slug: "message-templates", Name: "Message Templates"},
 	// The channel_action ledger: acts performed through a connection that are
 	// neither a message nor a reaction (LinkedIn invitations, profile visits,
 	// InMail) — perform, withdraw, answer.

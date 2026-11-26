@@ -59,6 +59,18 @@ type Message struct {
 	// content never holds it, so timeline, search and the tone corpus see only
 	// what the person wrote.
 	Signature *MessageSignature `json:"signature,omitempty"`
+	// HasUnsubscribeLink: this email is sent with an unsubscribe link of its
+	// own. The link exists on the wire only; the content keeps the placeholder
+	// (UnsubscribeUrlPlaceholder) or nothing.
+	HasUnsubscribeLink bool `json:"has_unsubscribe_link,omitempty"`
+	// LayoutId is the layout chosen for this email (a message template of kind
+	// layout). Empty means none. Stored as given: a layout that was deleted
+	// since fails the send, so a designed email never goes out bare.
+	LayoutId string `json:"layout_id,omitempty"`
+	// Layout is the frame the email carries around its body. On a sent message
+	// it is the stored snapshot of what went out; on a single draft read it is
+	// what a send would use now. The content never holds it.
+	Layout *MessageLayout `json:"layout,omitempty"`
 	// IsSentFromPlatform: the platform wrote this message (a send, or a draft
 	// that can only go out through it). Its content is what the person wrote,
 	// without the quote the email carried — what ingest imports keeps its full

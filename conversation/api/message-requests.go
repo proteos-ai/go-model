@@ -58,6 +58,31 @@ type SendMessageRequest struct {
 	// signature is added below the body at send; it is never part of Content.
 	// Ignored on every channel but email.
 	Signature string `json:"signature,omitempty"`
+	// Template sends a stored message template instead of Content: its id or
+	// its key. The template is rendered with Variables at this moment and the
+	// result is stored on the message like any content, so a later edit of
+	// the template never changes what was sent. Subject, when empty, is the
+	// template's. A send with a template carries no Content of its own.
+	Template string `json:"template,omitempty" validate:"max=100"`
+	// Variables are the names the template's Liquid reads:
+	// `{{ contact.first_name }}` reads variables.contact.first_name. Ignored
+	// without Template.
+	Variables map[string]any `json:"variables,omitempty"`
+	// Unsubscribe asks for an unsubscribe link: "link" gives the email a link
+	// of its own that records an opt-out in the contact's permission ledger,
+	// "none" or empty gives it none. The link replaces every
+	// conversationmodel.UnsubscribeUrlPlaceholder in the body (what
+	// `{{ unsubscribe_url }}` renders to), goes into a footer line when the
+	// body has none, and into the List-Unsubscribe headers where the mailbox
+	// can set them. Email only, to exactly one recipient: anything else is
+	// refused with 400 unsubscribe_not_possible.
+	Unsubscribe string `json:"unsubscribe,omitempty" validate:"omitempty,oneof=none link"`
+	// Layout wraps the body in a stored layout (a message template of kind
+	// "layout") when the email is sent: its id or its key, "none" or empty
+	// for no layout. The content stays as written; the message keeps a
+	// snapshot of the layout that went out. Ignored on every channel but
+	// email.
+	Layout string `json:"layout,omitempty" validate:"max=100"`
 }
 
 // UpdateDraftRequest edits a status=draft message — full replacement of the
@@ -92,6 +117,12 @@ type UpdateDraftRequest struct {
 	// Signature replaces the draft's signature choice: "default", "none" or a
 	// signature id (see SendMessageRequest.Signature). Absent keeps it.
 	Signature *string `json:"signature,omitempty"`
+	// Unsubscribe replaces the draft's unsubscribe choice: "none" or "link"
+	// (see SendMessageRequest.Unsubscribe). Absent keeps it.
+	Unsubscribe *string `json:"unsubscribe,omitempty" validate:"omitempty,oneof=none link"`
+	// Layout replaces the draft's layout: "none", or a layout's id or key (see
+	// SendMessageRequest.Layout). Absent keeps it.
+	Layout *string `json:"layout,omitempty" validate:"omitempty,max=100"`
 	// VersionKind says what this edit is in the draft's history: edited (the
 	// default), redrafted or restored.
 	VersionKind conversationmodel.MessageDraftVersionKind `json:"version_kind,omitempty"`

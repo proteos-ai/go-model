@@ -92,13 +92,18 @@ type MergeContactsRequest struct {
 // accepted here too (they flip IsBlocked), though the dedicated block/unblock
 // endpoints are the ergonomic path.
 type RecordPermissionEventRequest struct {
-	ContactAddressId string                                  `json:"contact_address_id"`
-	Event            conversationmodel.PermissionEventType   `json:"event" binding:"required"`
-	Basis            string                                  `json:"basis"`
-	Source           conversationmodel.PermissionEventSource `json:"source"`
-	OccurredAt       *time.Time                              `json:"occurred_at"`
-	Note             string                                  `json:"note"`
-	Evidence         map[string]any                          `json:"evidence"`
+	ContactAddressId string `json:"contact_address_id"`
+	// Address scopes the event to the contact's address with this value (an
+	// email address, a phone number) when the caller does not know its id.
+	// Refused with 400 when the contact has no such address. Ignored when
+	// ContactAddressId is set.
+	Address    string                                  `json:"address,omitempty"`
+	Event      conversationmodel.PermissionEventType   `json:"event" binding:"required"`
+	Basis      string                                  `json:"basis"`
+	Source     conversationmodel.PermissionEventSource `json:"source"`
+	OccurredAt *time.Time                              `json:"occurred_at"`
+	Note       string                                  `json:"note"`
+	Evidence   map[string]any                          `json:"evidence"`
 }
 
 // BlockContactRequest optionally scopes a block/unblock to one address; empty

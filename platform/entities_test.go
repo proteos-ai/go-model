@@ -4,8 +4,8 @@ import "testing"
 
 func TestEntities_CanonicalSet(t *testing.T) {
 	entities := Entities()
-	if len(entities) != 75 {
-		t.Fatalf("expected 75 platform entities, got %d", len(entities))
+	if len(entities) != 76 {
+		t.Fatalf("expected 76 platform entities, got %d", len(entities))
 	}
 	seen := make(map[string]bool, len(entities))
 	for _, entity := range entities {
@@ -36,7 +36,7 @@ func TestSlugs_MatchEntities(t *testing.T) {
 		"topics", "events",
 		"connections", "conversations", "messages", "agent-listeners", "transcriptions",
 		"glossary-terms", "mistranscribed-terms", "voice", "contacts", "conversation-filters",
-		"conversation-types", "contact-groups", "tone-profiles", "sending-rules", "email-signatures", "channel-actions",
+		"conversation-types", "contact-groups", "tone-profiles", "sending-rules", "email-signatures", "message-templates", "channel-actions",
 		"channel-events", "conversation-briefs", "conversation-notes", "conversation-tag-definitions", "conversation-tag-sets",
 		"conversation-tags", "conversation-objective-definitions", "conversation-objectives", "connectors",
 		"calendar-connections", "calendars", "calendar-events", "calendar-event-types",
