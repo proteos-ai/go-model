@@ -77,6 +77,13 @@ type SendMessageRequest struct {
 	// can set them. Email only, to exactly one recipient: anything else is
 	// refused with 400 unsubscribe_not_possible.
 	Unsubscribe string `json:"unsubscribe,omitempty" validate:"omitempty,oneof=none link"`
+	// Purpose is why the message is sent (transactional, service, sales,
+	// marketing, newsletter): the recipient's consent is checked for it and
+	// the message keeps it. Empty takes the template's purpose, else none,
+	// and then only an all-purpose opt-out stops the send. Transactional mail
+	// skips consent and cannot carry an unsubscribe link. Unknown values fail
+	// with 400 purpose_unknown.
+	Purpose conversationmodel.Purpose `json:"purpose,omitempty" validate:"max=32"`
 	// Layout wraps the body in a stored layout (a message template of kind
 	// "layout") when the email is sent: its id or its key, "none" or empty
 	// for no layout. The content stays as written; the message keeps a
@@ -120,6 +127,9 @@ type UpdateDraftRequest struct {
 	// Unsubscribe replaces the draft's unsubscribe choice: "none" or "link"
 	// (see SendMessageRequest.Unsubscribe). Absent keeps it.
 	Unsubscribe *string `json:"unsubscribe,omitempty" validate:"omitempty,oneof=none link"`
+	// Purpose replaces the draft's purpose (see SendMessageRequest.Purpose);
+	// empty clears it. Absent keeps it.
+	Purpose *conversationmodel.Purpose `json:"purpose,omitempty" validate:"omitempty,max=32"`
 	// Layout replaces the draft's layout: "none", or a layout's id or key (see
 	// SendMessageRequest.Layout). Absent keeps it.
 	Layout *string `json:"layout,omitempty" validate:"omitempty,max=100"`

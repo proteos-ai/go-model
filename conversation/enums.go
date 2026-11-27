@@ -605,6 +605,10 @@ const (
 	PermissionEventOptOut  PermissionEventType = "opt_out"
 	PermissionEventBlock   PermissionEventType = "block"
 	PermissionEventUnblock PermissionEventType = "unblock"
+	// PermissionEventOptInRequested: a double opt-in was asked for one
+	// address and one purpose and is waiting to be confirmed. It changes no
+	// consent; the opt_in written on confirmation does.
+	PermissionEventOptInRequested PermissionEventType = "opt_in_requested"
 )
 
 // Purpose is why a message is sent — the unit a person consents to. A fixed

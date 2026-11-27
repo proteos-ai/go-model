@@ -25,7 +25,11 @@ type UnsubscribeLink struct {
 	// ContactId is the recipient's contact when the send knew it.
 	ContactId string `json:"contact_id,omitempty"`
 	// Address is the email address the message was sent to, lower-cased.
-	Address   string    `json:"address"`
+	Address string `json:"address"`
+	// Purpose is the purpose of the message, which the link unsubscribes the
+	// contact from; empty unsubscribes from all purposes (links minted before
+	// purposes existed, and sends that named none).
+	Purpose   Purpose   `json:"purpose,omitempty"`
 	TokenHash string    `json:"-"`
 	CreatedAt time.Time `json:"created_at"`
 }

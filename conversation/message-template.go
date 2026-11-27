@@ -30,8 +30,11 @@ type MessageTemplate struct {
 	Channel Channel `json:"channel,omitempty" sortable:""`
 	// Language is the language the template is written in (a BCP 47 tag such
 	// as "de" or "en-GB"); empty when not said.
-	Language string   `json:"language,omitempty" sortable:""`
-	Tags     []string `json:"tags"`
+	Language string `json:"language,omitempty" sortable:""`
+	// Purpose is why messages from this template are sent; a send of it
+	// that names no purpose of its own takes this one. Empty when not said.
+	Purpose Purpose  `json:"purpose,omitempty" sortable:""`
+	Tags    []string `json:"tags"`
 	// Subject is the subject line. A snippet has none.
 	Subject string `json:"subject,omitempty"`
 	// Html is the rich body, sanitized like every stored email html block,

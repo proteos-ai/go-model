@@ -15,6 +15,7 @@ type CreateMessageTemplateRequest struct {
 	Kind        conversationmodel.MessageTemplateKind `json:"kind,omitempty"`
 	Channel     conversationmodel.Channel             `json:"channel,omitempty" validate:"max=32"`
 	Language    string                                `json:"language,omitempty" validate:"max=16"`
+	Purpose     conversationmodel.Purpose             `json:"purpose,omitempty" validate:"max=32"`
 	Tags        []string                              `json:"tags,omitempty" validate:"max=20,dive,min=1,max=40"`
 	Subject     string                                `json:"subject,omitempty" validate:"max=300"`
 	Html        string                                `json:"html,omitempty" validate:"max=100000"`
@@ -35,6 +36,7 @@ type UpdateMessageTemplateRequest struct {
 	Kind        *conversationmodel.MessageTemplateKind `json:"kind,omitempty"`
 	Channel     *conversationmodel.Channel             `json:"channel,omitempty" validate:"omitempty,max=32"`
 	Language    *string                                `json:"language,omitempty" validate:"omitempty,max=16"`
+	Purpose     *conversationmodel.Purpose             `json:"purpose,omitempty" validate:"omitempty,max=32"`
 	Tags        *[]string                              `json:"tags,omitempty" validate:"omitempty,max=20,dive,min=1,max=40"`
 	Subject     *string                                `json:"subject,omitempty" validate:"omitempty,max=300"`
 	Html        *string                                `json:"html,omitempty" validate:"omitempty,max=100000"`

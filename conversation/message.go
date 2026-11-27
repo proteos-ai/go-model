@@ -63,6 +63,10 @@ type Message struct {
 	// own. The link exists on the wire only; the content keeps the placeholder
 	// (UnsubscribeUrlPlaceholder) or nothing.
 	HasUnsubscribeLink bool `json:"has_unsubscribe_link,omitempty"`
+	// Purpose is why the message is sent: the purpose the recipient's consent
+	// is checked for. Empty when the sender did not say; then only an
+	// all-purpose opt-out stops it.
+	Purpose Purpose `json:"purpose,omitempty"`
 	// LayoutId is the layout chosen for this email (a message template of kind
 	// layout). Empty means none. Stored as given: a layout that was deleted
 	// since fails the send, so a designed email never goes out bare.

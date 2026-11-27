@@ -55,4 +55,9 @@ type ContactPurposeStatus struct {
 	// OptedOutAddressIds lists the addresses opted out for this purpose (or for
 	// all purposes) on their own scope, which the contact-level status hides.
 	OptedOutAddressIds []string `json:"opted_out_address_ids"`
+	// PendingAddressIds lists the addresses with a double opt-in for this
+	// purpose waiting to be confirmed; ExpiredAddressIds those whose request
+	// was never confirmed in time. Neither changes Status.
+	PendingAddressIds []string `json:"pending_address_ids"`
+	ExpiredAddressIds []string `json:"expired_address_ids"`
 }

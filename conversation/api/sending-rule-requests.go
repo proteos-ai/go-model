@@ -88,4 +88,7 @@ type SendEligibilityRequest struct {
 	Cc               []conversationmodel.Recipient       `json:"cc,omitempty"`
 	Bcc              []conversationmodel.Recipient       `json:"bcc,omitempty"`
 	ActionType       conversationmodel.ChannelActionType `json:"action_type,omitempty"`
+	// Purpose is the purpose the send would have (see
+	// SendMessageRequest.Purpose); consent is checked for it.
+	Purpose conversationmodel.Purpose `json:"purpose,omitempty" validate:"max=32"`
 }
