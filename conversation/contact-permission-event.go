@@ -37,9 +37,13 @@ type ContactPermissionEvent struct {
 	Note       string    `json:"note,omitempty"`
 	// Evidence is the proof trail: message id, unsubscribe-link token, import
 	// batch reference — whatever demonstrates the event really happened.
-	Evidence  map[string]any `json:"evidence,omitempty"`
-	CreatedAt time.Time      `json:"created_at"`
-	CreatedBy common.UserRef `json:"created_by"`
+	Evidence map[string]any `json:"evidence,omitempty"`
+	// ExternalRef is the caller's own key for the fact this event records
+	// (e.g. one HubSpot subscription status). Unique per org when set: the
+	// same fact delivered again is not recorded twice. Empty = no key.
+	ExternalRef string         `json:"external_ref,omitempty"`
+	CreatedAt   time.Time      `json:"created_at"`
+	CreatedBy   common.UserRef `json:"created_by"`
 }
 
 // ContactPurposeStatus is the consent state of one contact for one purpose,

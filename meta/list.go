@@ -46,6 +46,47 @@ func (SelectionMode) Enum() []interface{} {
 	return out
 }
 
+// SuggestionsMode controls whether a list shows what open record drafts would
+// write to its rows (the suggestions overlay):
+//
+//   - off (default):  the list never offers suggestions. Suggestions are an
+//     opt-in per list, so they do not appear on every table of the platform.
+//   - on_demand:      a Suggestions toggle shows in the toolbar while the
+//     visible rows have suggestions; the overlay starts switched off.
+//   - always:         the overlay is on from the start — for lists whose
+//     whole point is reviewing suggestions.
+type SuggestionsMode string
+
+const (
+	SuggestionsModeOff      SuggestionsMode = "off"
+	SuggestionsModeOnDemand SuggestionsMode = "on_demand"
+	SuggestionsModeAlways   SuggestionsMode = "always"
+)
+
+// SupportedSuggestionsModes is the accepted set; empty normalizes to off.
+var SupportedSuggestionsModes = []SuggestionsMode{
+	SuggestionsModeOff,
+	SuggestionsModeOnDemand,
+	SuggestionsModeAlways,
+}
+
+// Normalized returns the mode with the empty value defaulting to off, so
+// lists persisted before the field existed show no suggestions.
+func (mode SuggestionsMode) Normalized() SuggestionsMode {
+	if mode == "" {
+		return SuggestionsModeOff
+	}
+	return mode
+}
+
+func (SuggestionsMode) Enum() []interface{} {
+	out := make([]interface{}, len(SupportedSuggestionsModes))
+	for i, mode := range SupportedSuggestionsModes {
+		out[i] = mode
+	}
+	return out
+}
+
 type List struct {
 	Slug       string   `json:"slug"`
 	OrgId      string   `json:"org_id" sortable:""`
@@ -62,13 +103,17 @@ type List struct {
 	// SelectionMode decides whether the list's rows can be checked, and
 	// whether the checkboxes are showing from the start. Empty normalizes to
 	// SelectionModeOnDemand.
-	SelectionMode SelectionMode        `json:"selection_mode,omitempty"`
-	Sorting       []SortConfig         `json:"sorting"`
-	Filters       []common.FilterGroup `json:"filters"`
-	CreatedAt     time.Time            `json:"created_at"`
-	UpdatedAt     time.Time            `json:"updated_at"`
-	CreatedBy     common.UserRef       `json:"created_by"`
-	UpdatedBy     common.UserRef       `json:"updated_by"`
+	SelectionMode SelectionMode `json:"selection_mode,omitempty"`
+	// SuggestionsMode decides whether the list offers the suggestions
+	// overlay, and whether it is on from the start. Empty normalizes to
+	// SuggestionsModeOff.
+	SuggestionsMode SuggestionsMode      `json:"suggestions_mode,omitempty"`
+	Sorting         []SortConfig         `json:"sorting"`
+	Filters         []common.FilterGroup `json:"filters"`
+	CreatedAt       time.Time            `json:"created_at"`
+	UpdatedAt       time.Time            `json:"updated_at"`
+	CreatedBy       common.UserRef       `json:"created_by"`
+	UpdatedBy       common.UserRef       `json:"updated_by"`
 }
 
 type Column struct {

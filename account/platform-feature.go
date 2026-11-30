@@ -57,6 +57,7 @@ var PlatformFeatures = []string{
 	"config_conversations",
 	"config_integrations",
 	"config_scheduling",
+	"config_enrichment",
 	"config_users",
 	"config_roles",
 	"config_profiles",

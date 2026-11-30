@@ -98,6 +98,10 @@ const CapabilityCalendar = "calendar"
 // behalf (github, claude-code).
 const CapabilityAgentSandbox = "agent_sandbox"
 
+// CapabilityEnrichment tags a connector whose connection enrichment-service
+// can run a waterfall step on: the org's own account at a data vendor (clay).
+const CapabilityEnrichment = "enrichment"
+
 const (
 	ConnectorOriginPreBuilt ConnectorOrigin = "pre_built"
 	ConnectorOriginCustom   ConnectorOrigin = "custom"

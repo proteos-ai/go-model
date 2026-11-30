@@ -19,6 +19,10 @@ type GenerateRequest struct {
 	// generation is forced through a schema-constrained tool and the result
 	// carries the structured value as output.
 	OutputSchema json.RawMessage `json:"output_schema,omitempty"`
+	// Feature names the use the call serves (short snake_case, e.g.
+	// conversation_summary), recorded on its ai.tokens usage. Optional:
+	// empty is metered as unspecified.
+	Feature string `json:"feature,omitempty"`
 }
 
 // ToGenerationRequest maps the wire DTO onto the domain value.
@@ -28,6 +32,7 @@ func (request GenerateRequest) ToGenerationRequest() agentmodel.GenerationReques
 		System:       request.System,
 		Content:      request.Content,
 		OutputSchema: request.OutputSchema,
+		Feature:      request.Feature,
 	}
 }
 

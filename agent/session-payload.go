@@ -333,9 +333,13 @@ type ModelUsage struct {
 	CacheCreationInputTokens *int64 `json:"cache_creation_input_tokens,omitempty"`
 }
 
-// ModelRequestEndPayload closes a model-request span with usage.
+// ModelRequestEndPayload closes a model-request span with usage. ModelId is
+// the model that answered this request, as on ModelRequestStartPayload; empty
+// when the runtime does not report it per request (managed agents, whose model
+// is fixed by the agent version).
 type ModelRequestEndPayload struct {
 	ModelUsage ModelUsage `json:"model_usage"`
+	ModelId    string     `json:"model_id,omitempty"`
 }
 
 func (ModelRequestEndPayload) isEventPayload() {}

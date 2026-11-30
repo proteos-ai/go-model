@@ -22,6 +22,9 @@ type GenerationRequest struct {
 	// caller expects. The provider forces the model to answer through a
 	// schema-constrained tool; the reply's structured value comes back as Output.
 	OutputSchema json.RawMessage `json:"output_schema,omitempty"`
+	// Feature names the use the call serves, recorded on its ai.tokens usage
+	// (see agentapi.GenerateRequest.Feature). Empty is metered as unspecified.
+	Feature string `json:"feature,omitempty"`
 }
 
 // ModelStopReason is why the model stopped generating. An open string so a new

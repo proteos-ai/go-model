@@ -178,7 +178,23 @@ var platformEntities = []PlatformEntity{
 	// have no slug of their own: whoever reads a definition reads its
 	// interviews, and a participant reaches their own by identity.
 	{Slug: EntitySlugDiscoveryInterviewDefinitions, Name: "Discovery Interview Definitions"},
+	// Enrichment (enrichment-service). An enrichment run fills fields through
+	// provider waterfalls on the platform's keys; write = start one.
+	{Slug: EntitySlugEnrichmentRuns, Name: "Enrichment Runs"},
+	// An enrichment mapping is an entity's enrichment configuration: which
+	// attributes get filled, from what, and on which triggers.
+	{Slug: EntitySlugEnrichmentMappings, Name: "Enrichment Mappings"},
+	// Usage (usage-service). The metering ledger: one record per measured fact
+	// (node executions, tag evaluations, tokens…). Read-only and org-level —
+	// whoever reads usage reads all of the org's usage, every actor.
+	{Slug: EntitySlugUsageRecords, Name: "Usage Records"},
 }
+
+// enrichment-service gates its routes on these slugs.
+const (
+	EntitySlugEnrichmentRuns     = "enrichment-runs"
+	EntitySlugEnrichmentMappings = "enrichment-mappings"
+)
 
 // The knowledge entity slugs, named because code keys off them rather than only
 // listing them: knowledge-service gates its routes on them and registers
@@ -305,3 +321,6 @@ const EntitySlugRecordDrafts = "record-drafts"
 // data-service's stored-queries slug, named because its route gate, its
 // repository's visibility predicate and its share target key off it.
 const EntitySlugQueries = "queries"
+
+// usage-service's slug, named because its read gate keys off it.
+const EntitySlugUsageRecords = "usage-records"

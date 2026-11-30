@@ -20,4 +20,8 @@ type DecideRequest struct {
 	Model     agentmodel.ModelConfig     `json:"model"`
 	State     json.RawMessage            `json:"state"`
 	Questions map[string]json.RawMessage `json:"questions"`
+	// Feature names the use the call serves (short snake_case, e.g.
+	// tag_evaluation), recorded on its ai.tokens usage. Optional: empty is
+	// metered as unspecified.
+	Feature string `json:"feature,omitempty"`
 }

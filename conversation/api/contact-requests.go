@@ -107,6 +107,20 @@ type RecordPermissionEventRequest struct {
 	OccurredAt *time.Time                              `json:"occurred_at"`
 	Note       string                                  `json:"note"`
 	Evidence   map[string]any                          `json:"evidence"`
+	// ExternalRef is the caller's own key for the fact (a sync's id for one
+	// upstream status). When an event with this key already exists in the
+	// org, nothing is recorded and the contact comes back unchanged.
+	ExternalRef string `json:"external_ref,omitempty"`
+}
+
+// PermissionEventRecordedPayload is the body of permission_event.recorded:
+// the ledger row as stored, the address it is scoped to (nil for a
+// contact-level event), and the contact's email addresses, which a
+// contact-level event covers.
+type PermissionEventRecordedPayload struct {
+	Event          conversationmodel.ContactPermissionEvent `json:"event"`
+	Address        *conversationmodel.ContactAddress        `json:"address,omitempty"`
+	EmailAddresses []string                                 `json:"email_addresses"`
 }
 
 // ListPermissionEventsResponse is a contact's whole permission ledger, newest

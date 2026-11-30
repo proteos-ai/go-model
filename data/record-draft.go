@@ -33,8 +33,11 @@ func (intent RecordDraftIntent) IsValid() bool {
 // (the reviewer edited the proposal, then it was applied — Changes says what
 // they altered), rejected (never applied). The last three are terminal.
 //
-// approved vs approved_with_changes is DERIVED by the server from Changes —
-// a resolver never names the outcome, they only send what to apply.
+// The status is DERIVED by the server from the per-item verdicts and Changes
+// — a resolver never names the outcome, they only say what to apply or
+// decline. A draft stays proposed until every item has a verdict; then all
+// accepted ⇒ approved, all rejected ⇒ rejected, anything else ⇒
+// approved_with_changes.
 type RecordDraftStatus string
 
 const (
@@ -64,10 +67,87 @@ func (status RecordDraftStatus) IsTerminal() bool {
 // Shape per intent — create: Data, no Id · update: Id + Data · delete: Id, no
 // Data · upsert: Data, Id optional (present ⇒ update, absent ⇒ create, the
 // RecordService.Upsert routing). `id` never rides inside Data.
+//
+// EntitySlug is the entity this item writes; empty means the draft's own
+// entity_slug, so a single-entity draft never has to repeat it. A draft can
+// hold items of several entities.
+//
+// A relation attribute in Data can point at ANOTHER ITEM of the same draft
+// instead of a record id: `{"transaction_id": "1"}` (RecordDraftReference).
+// The reference is resolved to that item's record id when the draft is
+// applied, parents first.
+//
+// Evidence says where a proposed value came from, per attribute of Data.
 type RecordDraftItem struct {
-	TransactionId string         `json:"transaction_id"`
-	Id            string         `json:"id,omitempty"`
-	Data          map[string]any `json:"data,omitempty"`
+	TransactionId string                         `json:"transaction_id"`
+	EntitySlug    string                         `json:"entity_slug,omitempty"`
+	Id            string                         `json:"id,omitempty"`
+	Data          map[string]any                 `json:"data,omitempty"`
+	Evidence      map[string]RecordDraftEvidence `json:"evidence,omitempty"`
+}
+
+// RecordDraftReferenceKey is the single key of a reference to another item
+// of the same draft: a relation value of the form {"transaction_id": "1"}.
+const RecordDraftReferenceKey = "transaction_id"
+
+// RecordDraftCitation is one source behind a proposed value.
+type RecordDraftCitation struct {
+	Title   string `json:"title,omitempty"`
+	Url     string `json:"url,omitempty"`
+	Snippet string `json:"snippet,omitempty"`
+}
+
+// RecordDraftEvidence is why the proposer believes ONE proposed value: a
+// short label ("LeadMagic", "Annual report 2025"), how sure it is (0..1) and
+// the sources. All optional; shown to the reviewer next to the value.
+type RecordDraftEvidence struct {
+	Label      string                `json:"label,omitempty"`
+	Confidence *float64              `json:"confidence,omitempty"`
+	Citations  []RecordDraftCitation `json:"citations,omitempty"`
+}
+
+// RecordDraftVerdict is a reviewer's decision on one item, or on one
+// attribute of an item: accepted (written as proposed), edited (written, but
+// not exactly as proposed — values changed or attributes left out; items
+// only) or rejected (never written).
+type RecordDraftVerdict string
+
+const (
+	RecordDraftVerdictAccepted RecordDraftVerdict = "accepted"
+	RecordDraftVerdictEdited   RecordDraftVerdict = "edited"
+	RecordDraftVerdictRejected RecordDraftVerdict = "rejected"
+)
+
+// RecordDraftItemVerdict is what has been decided about ONE item so far.
+// Verdict is set once the whole item is decided; while only some of its
+// attributes are, it is empty and Attributes names them (accepted or
+// rejected each). Attributes stays on a decided item whose attributes were
+// decided one by one, as the record of which were written.
+type RecordDraftItemVerdict struct {
+	TransactionId string                        `json:"transaction_id"`
+	Verdict       RecordDraftVerdict            `json:"verdict,omitempty"`
+	Attributes    map[string]RecordDraftVerdict `json:"attributes,omitempty"`
+}
+
+// RecordDraftProposedValue is ONE value a proposed draft would write, next to
+// what the record holds now — the flat read model behind the suggestions
+// overlay on record tables. RecordId is empty for a value of a record the
+// draft would create. Only undecided values of proposed drafts appear, and
+// never an attribute the reader may not read.
+//
+// RecordDraftUpdatedAt is the draft's updated_at when the value was read. An
+// approve that accepts this value passes it as expected_updated_at, so a
+// draft revised since is refused instead of writing a value nobody saw.
+type RecordDraftProposedValue struct {
+	RecordId             string               `json:"record_id,omitempty"`
+	Attribute            string               `json:"attribute"`
+	Current              any                  `json:"current"`
+	Proposed             any                  `json:"proposed"`
+	Evidence             *RecordDraftEvidence `json:"evidence,omitempty"`
+	RecordDraftId        string               `json:"record_draft_id"`
+	TransactionId        string               `json:"transaction_id"`
+	CreatedAt            time.Time            `json:"created_at"`
+	RecordDraftUpdatedAt time.Time            `json:"record_draft_updated_at"`
 }
 
 // RecordDraftItemResultStatus is one item's apply outcome.
@@ -203,32 +283,39 @@ type RecordDraftChange struct {
 // proposer and edited by reviewers while it is proposed (each save is a
 // RecordDraftVersion; Version is the newest one's number). AppliedItems is
 // what the last approve attempt sent (nil until one). Results is the latest
-// outcome per transaction_id across attempts — a re-approve after a partial
-// failure only re-sends the items that have not succeeded. Changes is the
-// reviewer's delta against the proposer's LATEST version (empty ⇔ approved,
-// non-empty ⇔ approved_with_changes).
+// outcome per transaction_id across attempts. Verdicts is what has been
+// decided so far, per item (and per attribute, for a scoped approve or
+// reject) — an approve only sends what is still undecided, so a re-approve
+// after a partial failure never repeats a write. Changes is the reviewer's
+// delta against the proposer's LATEST version (empty ⇔ approved, non-empty ⇔
+// approved_with_changes).
+//
+// EntitySlug is the entity of every item that names none; EntitySlugs is
+// every entity the items write, for listing.
 // Source is the caller-supplied provenance (agent_key, session_id, …);
 // CreatedBy is always the acting user.
 type RecordDraft struct {
-	Id           string                  `json:"id" sortable:""`
-	OrgId        string                  `json:"org_id"`
-	EntitySlug   string                  `json:"entity_slug" sortable:""`
-	Intent       RecordDraftIntent       `json:"intent" sortable:""`
-	Status       RecordDraftStatus       `json:"status" sortable:""`
-	Summary      string                  `json:"summary"`
-	Items        []RecordDraftItem       `json:"items"`
-	Version      int                     `json:"version"`
-	AppliedItems []RecordDraftItem       `json:"applied_items,omitempty"`
-	Results      []RecordDraftItemResult `json:"results,omitempty"`
-	Changes      []RecordDraftChange     `json:"changes,omitempty"`
-	Source       map[string]any          `json:"source,omitempty"`
-	Reason       *string                 `json:"reason,omitempty"`
-	ResolvedBy   *common.UserRef         `json:"resolved_by,omitempty"`
-	ResolvedAt   *time.Time              `json:"resolved_at,omitempty"`
-	CreatedAt    time.Time               `json:"created_at" sortable:""`
-	CreatedBy    common.UserRef          `json:"created_by"`
-	UpdatedAt    time.Time               `json:"updated_at" sortable:""`
-	UpdatedBy    common.UserRef          `json:"updated_by"`
+	Id           string                   `json:"id" sortable:""`
+	OrgId        string                   `json:"org_id"`
+	EntitySlug   string                   `json:"entity_slug" sortable:""`
+	EntitySlugs  []string                 `json:"entity_slugs"`
+	Intent       RecordDraftIntent        `json:"intent" sortable:""`
+	Status       RecordDraftStatus        `json:"status" sortable:""`
+	Summary      string                   `json:"summary"`
+	Items        []RecordDraftItem        `json:"items"`
+	Version      int                      `json:"version"`
+	AppliedItems []RecordDraftItem        `json:"applied_items,omitempty"`
+	Results      []RecordDraftItemResult  `json:"results,omitempty"`
+	Changes      []RecordDraftChange      `json:"changes,omitempty"`
+	Verdicts     []RecordDraftItemVerdict `json:"verdicts,omitempty"`
+	Source       map[string]any           `json:"source,omitempty"`
+	Reason       *string                  `json:"reason,omitempty"`
+	ResolvedBy   *common.UserRef          `json:"resolved_by,omitempty"`
+	ResolvedAt   *time.Time               `json:"resolved_at,omitempty"`
+	CreatedAt    time.Time                `json:"created_at" sortable:""`
+	CreatedBy    common.UserRef           `json:"created_by"`
+	UpdatedAt    time.Time                `json:"updated_at" sortable:""`
+	UpdatedBy    common.UserRef           `json:"updated_by"`
 	// ApplyingSince is set while an approve is writing the draft's records:
 	// saves, rejects and other approves are refused (409
 	// record_draft_applying) until it has stored its outcome.

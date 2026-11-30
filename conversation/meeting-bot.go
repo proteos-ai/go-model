@@ -35,11 +35,18 @@ type MeetingBot struct {
 	// connection. Serializes as an array, never null.
 	InviteeUserIds []string `json:"invitee_user_ids"`
 	// ConversationId is the meeting conversation, "" until the bot starts.
-	ConversationId string         `json:"conversation_id,omitempty"`
-	CreatedAt      time.Time      `json:"created_at" sortable:""`
-	CreatedBy      common.UserRef `json:"created_by"`
-	UpdatedAt      time.Time      `json:"updated_at" sortable:""`
-	UpdatedBy      common.UserRef `json:"updated_by"`
+	ConversationId string `json:"conversation_id,omitempty"`
+	// JoinedAt is when the bot first entered the call (in_call_not_recording
+	// or in_call_recording, the provider's event time), nil while it never
+	// did (waiting room only, rejected, scheduled). LeftAt is when it left
+	// (call_ended / fatal, else done). Together they are the bot's metered
+	// attendance; the conversation's started_at/ended_at are the meeting's.
+	JoinedAt  *time.Time     `json:"joined_at,omitempty"`
+	LeftAt    *time.Time     `json:"left_at,omitempty"`
+	CreatedAt time.Time      `json:"created_at" sortable:""`
+	CreatedBy common.UserRef `json:"created_by"`
+	UpdatedAt time.Time      `json:"updated_at" sortable:""`
+	UpdatedBy common.UserRef `json:"updated_by"`
 }
 
 // MeetingBotStatusFromBotEvent maps a provider bot lifecycle code to the
