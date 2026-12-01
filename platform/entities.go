@@ -188,6 +188,10 @@ var platformEntities = []PlatformEntity{
 	// (node executions, tag evaluations, tokens…). Read-only and org-level —
 	// whoever reads usage reads all of the org's usage, every actor.
 	{Slug: EntitySlugUsageRecords, Name: "Usage Records"},
+	// Usage limits: the org's limits per meter and period, as stacking
+	// contributions (base from code, manual, later modules and credit packs).
+	// Org-level; org roles read, only platform admins write.
+	{Slug: EntitySlugUsageLimits, Name: "Usage Limits"},
 }
 
 // enrichment-service gates its routes on these slugs.
@@ -324,3 +328,6 @@ const EntitySlugQueries = "queries"
 
 // usage-service's slug, named because its read gate keys off it.
 const EntitySlugUsageRecords = "usage-records"
+
+// usage-service's usage-limits slug, named because its read gate keys off it.
+const EntitySlugUsageLimits = "usage-limits"
