@@ -170,3 +170,25 @@ type ResolveContactsRequest struct {
 type ResolveContactsResponse struct {
 	Data []conversationmodel.ContactRef `json:"data"`
 }
+
+// SearchContactMergesQuery pages the org's merge audit, newest first,
+// optionally narrowed to the merges a contact won or lost.
+type SearchContactMergesQuery struct {
+	WinnerContactId string `json:"winner_contact_id" form:"winner_contact_id"`
+	LoserContactId  string `json:"loser_contact_id" form:"loser_contact_id"`
+	common.Pagination
+}
+
+type SearchContactMergesResponse struct {
+	Meta common.ResponseMeta              `json:"meta"`
+	Data []conversationmodel.ContactMerge `json:"data"`
+}
+
+// SplitContactRequest moves some of a contact's addresses and record links
+// to a new contact named Name — the inverse of a merge, for two people who
+// ended up as one. The addresses' ledger events move with them.
+type SplitContactRequest struct {
+	Name          string   `json:"name" binding:"required"`
+	AddressIds    []string `json:"address_ids"`
+	RecordLinkIds []string `json:"record_link_ids"`
+}
