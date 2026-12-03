@@ -61,6 +61,55 @@ func (status RecordDraftStatus) IsTerminal() bool {
 	return status.IsValid() && status != RecordDraftStatusProposed
 }
 
+// RecordDraftSourceType is what kind of process proposed a draft, so lists
+// can show only the suggestions of some of them (only research runs, say).
+// It is set by the proposer and is empty when not known — a draft from the
+// UI or a plain API caller. The free-form Source carries the ids.
+type RecordDraftSourceType string
+
+const (
+	RecordDraftSourceTypeResearchRun   RecordDraftSourceType = "research_run"
+	RecordDraftSourceTypeEnrichmentRun RecordDraftSourceType = "enrichment_run"
+	RecordDraftSourceTypeSignal        RecordDraftSourceType = "signal"
+	RecordDraftSourceTypeAgent         RecordDraftSourceType = "agent"
+)
+
+// RecordDraftSourceTypes is the accepted set, in display order.
+var RecordDraftSourceTypes = []RecordDraftSourceType{
+	RecordDraftSourceTypeResearchRun,
+	RecordDraftSourceTypeEnrichmentRun,
+	RecordDraftSourceTypeSignal,
+	RecordDraftSourceTypeAgent,
+}
+
+// RecordDraftSourceTypeNotSet is a FILTER value only, never stored: it
+// matches drafts without a source type.
+const RecordDraftSourceTypeNotSet RecordDraftSourceType = "not_set"
+
+// IsValid reports whether the source type is a known value (empty is not).
+func (sourceType RecordDraftSourceType) IsValid() bool {
+	switch sourceType {
+	case RecordDraftSourceTypeResearchRun, RecordDraftSourceTypeEnrichmentRun, RecordDraftSourceTypeSignal,
+		RecordDraftSourceTypeAgent:
+		return true
+	}
+	return false
+}
+
+// IsValidFilter reports whether the value may appear in a source type
+// filter: a known type, or not_set.
+func (sourceType RecordDraftSourceType) IsValidFilter() bool {
+	return sourceType.IsValid() || sourceType == RecordDraftSourceTypeNotSet
+}
+
+func (RecordDraftSourceType) Enum() []interface{} {
+	out := make([]interface{}, len(RecordDraftSourceTypes))
+	for i, sourceType := range RecordDraftSourceTypes {
+		out[i] = sourceType
+	}
+	return out
+}
+
 // RecordDraftItem is ONE proposed write, keyed like a batch transaction
 // (transaction_id is the batch endpoints' name for "this item's key").
 //
@@ -293,6 +342,7 @@ type RecordDraftChange struct {
 // EntitySlug is the entity of every item that names none; EntitySlugs is
 // every entity the items write, for listing.
 // Source is the caller-supplied provenance (agent_key, session_id, …);
+// SourceType is what kind of process proposed it (empty when not known);
 // CreatedBy is always the acting user.
 type RecordDraft struct {
 	Id           string                   `json:"id" sortable:""`
@@ -309,6 +359,7 @@ type RecordDraft struct {
 	Changes      []RecordDraftChange      `json:"changes,omitempty"`
 	Verdicts     []RecordDraftItemVerdict `json:"verdicts,omitempty"`
 	Source       map[string]any           `json:"source,omitempty"`
+	SourceType   RecordDraftSourceType    `json:"source_type,omitempty"`
 	Reason       *string                  `json:"reason,omitempty"`
 	ResolvedBy   *common.UserRef          `json:"resolved_by,omitempty"`
 	ResolvedAt   *time.Time               `json:"resolved_at,omitempty"`

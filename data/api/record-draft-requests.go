@@ -12,13 +12,15 @@ import (
 // when every item carries its own entity_slug (it then becomes the first
 // item's). Items missing a transaction_id get the 1-based index as a string.
 // Source is free-form provenance the caller knows (agent_key, session_id,
-// execution_id); the acting user is stamped as created_by regardless.
+// execution_id); SourceType is what kind of process proposes it (optional,
+// empty = not known). The acting user is stamped as created_by regardless.
 type CreateRecordDraftRequest struct {
-	EntitySlug string                      `json:"entity_slug"`
-	Intent     datamodel.RecordDraftIntent `json:"intent"`
-	Items      []datamodel.RecordDraftItem `json:"items"`
-	Summary    string                      `json:"summary"`
-	Source     map[string]any              `json:"source,omitempty"`
+	EntitySlug string                          `json:"entity_slug"`
+	Intent     datamodel.RecordDraftIntent     `json:"intent"`
+	Items      []datamodel.RecordDraftItem     `json:"items"`
+	Summary    string                          `json:"summary"`
+	Source     map[string]any                  `json:"source,omitempty"`
+	SourceType datamodel.RecordDraftSourceType `json:"source_type,omitempty"`
 }
 
 // ApproveRecordDraftRequest: Items absent = apply the draft's items as they
@@ -94,10 +96,22 @@ type RejectRecordDraftRequest struct {
 // one entity's records. RecordIds (comma-separated, at most
 // MaxProposedValueRecordIds) narrows to those records; values of records a
 // draft would create are returned either way.
+//
+// SourceTypes (comma-separated) keeps only drafts of those source types;
+// not_set matches drafts without one. EnrichmentRunIds and ResearchRunIds
+// (comma-separated, at most MaxProposedValueRunIds together) keep only drafts
+// those runs proposed (source.enrichment_run_id / source.research_run_id) —
+// either list matching is enough. Empty keeps every draft.
 type GetRecordDraftProposedValuesQuery struct {
-	EntitySlug string `json:"entity_slug" form:"entity_slug"`
-	RecordIds  string `json:"record_ids" form:"record_ids"`
+	EntitySlug       string `json:"entity_slug" form:"entity_slug"`
+	RecordIds        string `json:"record_ids" form:"record_ids"`
+	SourceTypes      string `json:"source_types" form:"source_types"`
+	EnrichmentRunIds string `json:"enrichment_run_ids" form:"enrichment_run_ids"`
+	ResearchRunIds   string `json:"research_run_ids" form:"research_run_ids"`
 }
+
+// MaxProposedValueRunIds bounds the run ids one proposed-values read names.
+const MaxProposedValueRunIds = 100
 
 // MaxProposedValueRecordIds bounds one proposed-values read — a table asks
 // for the rows it shows.

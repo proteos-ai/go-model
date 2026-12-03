@@ -1,8 +1,10 @@
 package metamodel
 
 import (
-	"go.proteos.ai/model/common"
 	"time"
+
+	"go.proteos.ai/model/common"
+	datamodel "go.proteos.ai/model/data"
 )
 
 // SelectionMode controls a list's row-selection affordance:
@@ -107,13 +109,16 @@ type List struct {
 	// SuggestionsMode decides whether the list offers the suggestions
 	// overlay, and whether it is on from the start. Empty normalizes to
 	// SuggestionsModeOff.
-	SuggestionsMode SuggestionsMode      `json:"suggestions_mode,omitempty"`
-	Sorting         []SortConfig         `json:"sorting"`
-	Filters         []common.FilterGroup `json:"filters"`
-	CreatedAt       time.Time            `json:"created_at"`
-	UpdatedAt       time.Time            `json:"updated_at"`
-	CreatedBy       common.UserRef       `json:"created_by"`
-	UpdatedBy       common.UserRef       `json:"updated_by"`
+	SuggestionsMode SuggestionsMode `json:"suggestions_mode,omitempty"`
+	// SuggestionsSourceTypes keeps the overlay to drafts of these source
+	// types (not_set: drafts without one). Empty shows every draft.
+	SuggestionsSourceTypes []datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
+	Sorting                []SortConfig                      `json:"sorting"`
+	Filters                []common.FilterGroup              `json:"filters"`
+	CreatedAt              time.Time                         `json:"created_at"`
+	UpdatedAt              time.Time                         `json:"updated_at"`
+	CreatedBy              common.UserRef                    `json:"created_by"`
+	UpdatedBy              common.UserRef                    `json:"updated_by"`
 }
 
 type Column struct {
