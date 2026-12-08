@@ -24,6 +24,26 @@ const (
 	// it is dispatched only by connector-service via
 	// `POST /functions/v1/connector-methods/:slug/invoke`.
 	ActionScopeConnectorMethod ActionScope = "connector_method"
+	// ActionScopeConnectorMapping marks the wasm of an action connector
+	// mapping: one handler that maps a remote object to a record (inbound)
+	// and back (outbound). The mapping itself lives in connector-service and
+	// names this action by slug (action_slug). Like connector_method the
+	// scope keeps the row out of the action catalog and off the user invoke
+	// routes; only connector-service's mapping engine dispatches it, via
+	// `POST /functions/v1/connector-mappings/:slug/invoke`. The handler is an
+	// ordinary action handler (the runAction export), so a module ships it
+	// under actions/ with this scope in its action.json.
+	ActionScopeConnectorMapping ActionScope = "connector_mapping"
+	// ActionScopeConnectorIngest marks the wasm of one ingest handler of a
+	// custom connector: webhook, sync, installed or revoked. The connector
+	// manifest names it by slug (ingest.<handler>_action_slug). Only
+	// connector-service dispatches it, via
+	// `POST /functions/v1/connector-ingest/:slug/invoke`: a webhook handler
+	// is handed a request nobody authenticated, and a sync handler a live
+	// token, so neither may be reachable through the user invoke routes.
+	// Like a mapping handler it is an ordinary action handler (the runAction
+	// export).
+	ActionScopeConnectorIngest ActionScope = "connector_ingest"
 )
 
 var ActionScopes = []ActionScope{
@@ -31,6 +51,27 @@ var ActionScopes = []ActionScope{
 	ActionScopeEntityBatch,
 	ActionScopeGlobal,
 	ActionScopeConnectorMethod,
+	ActionScopeConnectorMapping,
+	ActionScopeConnectorIngest,
+}
+
+// InternalActionScopes are the scopes only connector-service dispatches.
+// Their rows are plumbing: hidden from the action catalog unless a caller
+// filters for the scope, and never reachable through the user invoke routes.
+var InternalActionScopes = []ActionScope{
+	ActionScopeConnectorMethod,
+	ActionScopeConnectorMapping,
+	ActionScopeConnectorIngest,
+}
+
+// IsInternal reports whether only connector-service dispatches the scope.
+func (scope ActionScope) IsInternal() bool {
+	for _, internal := range InternalActionScopes {
+		if scope == internal {
+			return true
+		}
+	}
+	return false
 }
 
 // RequiresEntity reports whether a scope must carry an entity slug.

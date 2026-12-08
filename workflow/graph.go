@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"go.proteos.ai/model/common"
 	metamodel "go.proteos.ai/model/meta"
 )
 
@@ -25,6 +26,10 @@ const (
 	NodeTypeTriggerMessage       NodeType = "trigger.message"
 	NodeTypeTriggerConnector     NodeType = "trigger.connector"
 	NodeTypeTriggerPlatformEvent NodeType = "trigger.platform-event"
+	// NodeTypeTriggerCalendarEvent is the dedicated trigger over the
+	// calendar_event.events topic: it knows the calendar event's headers and
+	// fields, where the generic platform-event trigger matches type only.
+	NodeTypeTriggerCalendarEvent NodeType = "trigger.calendar-event"
 	NodeTypeActionAgent          NodeType = "action.agent"
 	// NodeTypeModelCall is the host-executed model-call node — typed here (unlike
 	// the other catalog nodes) because workflow-service validates its parameters
@@ -207,10 +212,34 @@ type WebhookTriggerParams struct {
 
 // EventTriggerParams fires the workflow on a record-change event for EntitySlug
 // matching one of Verbs (created|updated|deleted), consumed off the org event bus.
+//
+// Filter narrows which events fire: the event's record must satisfy it, and an
+// event that does not starts no execution at all. It is the platform filter
+// group over the entity's own fields — a relation hop (company_id.name) never
+// matches, since the event carries the relation's id, not the related record.
+// Nil fires on every event.
+//
+// FilterUpdateMode says how Filter reads an updated event; created and deleted
+// events only ever have the one record to test. Empty means matches.
 type EventTriggerParams struct {
-	EntitySlug string   `json:"entity_slug"`
-	Verbs      []string `json:"verbs"`
+	EntitySlug       string              `json:"entity_slug"`
+	Verbs            []string            `json:"verbs"`
+	Filter           *common.FilterGroup `json:"filter,omitempty"`
+	FilterUpdateMode FilterUpdateMode    `json:"filter_update_mode,omitempty"`
 }
+
+// FilterUpdateMode is how a record event trigger's filter reads an update.
+type FilterUpdateMode string
+
+const (
+	// FilterUpdateModeMatches fires on every update whose updated record
+	// satisfies the filter — also the next edit of a record that already did.
+	FilterUpdateModeMatches FilterUpdateMode = "matches"
+	// FilterUpdateModeStartsMatching fires only on the update that moves the
+	// record into the filter: the updated record satisfies it and the record
+	// before the update did not.
+	FilterUpdateModeStartsMatching FilterUpdateMode = "starts_matching"
+)
 
 // MessageTriggerParams fires the workflow on a conversation-service message
 // event. Direction defaults to inbound (outbound events are usually the
@@ -249,6 +278,26 @@ type PlatformEventTriggerParams struct {
 
 // PlatformEventWildcard matches any event type on the subscribed topic.
 const PlatformEventWildcard = "*"
+
+// CalendarEventTriggerParams fires the workflow on a scheduling-service
+// calendar event (calendar_event.created | updated | deleted; a cancellation
+// is published as deleted). The calendar event becomes the trigger item.
+//
+// EventTypes defaults to ["calendar_event.created"]. Events imported while a
+// calendar is first connected (the backfill) fire only when
+// IsBackfillIncluded. TypeKeys / LinkKeys narrow to events scheduled through
+// one of those calendar event types / scheduling links (all when empty).
+//
+// Filter narrows further on the calendar event's fields: an event that does
+// not satisfy it starts no execution at all. Nil fires on every event the
+// other parameters let through.
+type CalendarEventTriggerParams struct {
+	EventTypes         []string            `json:"event_types,omitempty"`
+	IsBackfillIncluded bool                `json:"is_backfill_included,omitempty"`
+	TypeKeys           []string            `json:"type_keys,omitempty"`
+	LinkKeys           []string            `json:"link_keys,omitempty"`
+	Filter             *common.FilterGroup `json:"filter,omitempty"`
+}
 
 // AgentActionParams runs an agent (in agent-service) and waits for it to finish.
 // The parameters are flat (descriptor-driven form fields, gated by
@@ -490,6 +539,16 @@ func DecodePlatformEventTriggerParams(raw json.RawMessage) (PlatformEventTrigger
 	var params PlatformEventTriggerParams
 	if err := json.Unmarshal(raw, &params); err != nil {
 		return PlatformEventTriggerParams{}, err
+	}
+	return params, nil
+}
+
+// DecodeCalendarEventTriggerParams decodes a trigger.calendar-event node's raw
+// parameters.
+func DecodeCalendarEventTriggerParams(raw json.RawMessage) (CalendarEventTriggerParams, error) {
+	var params CalendarEventTriggerParams
+	if err := json.Unmarshal(raw, &params); err != nil {
+		return CalendarEventTriggerParams{}, err
 	}
 	return params, nil
 }

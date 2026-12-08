@@ -22,11 +22,22 @@ type Connection struct {
 	// consistent with the platform's user-reference convention.
 	Scope ConnectionScope `json:"scope"`
 	Owner *common.UserRef `json:"owner,omitempty"`
+	// ExecutedAs is the user everything that runs for this connection without
+	// a caller acts as: its connector mappings (record writes, method calls,
+	// mapping actions) and, for a custom connector, its sync, installed and
+	// revoked handlers. nil falls back to the mapping's creator and to the
+	// connector's last deployer. A caller sets it to themselves, or to another
+	// member of the org when they may assign roles.
+	ExecutedAs *common.UserRef `json:"executed_as,omitempty"`
 	// ExternalAccountId is the provider-side identity of the grant (the
-	// connected Google account's email, a Slack team_id, …), stamped by the
-	// OAuth broker's identity probe. UNIQUE per (org_id, connector_key) where
-	// non-empty — inbound webhooks recover the connection from it, and a second
-	// install of the same remote account updates rather than duplicates.
+	// connected Google account's email, a Slack team_id, …). The platform
+	// derives it where it can: the OAuth broker's identity probe stamps it,
+	// and a service-account connection takes its key's client_email. For a
+	// static kind (api_key, basic, bot_token) nothing can derive it, so the
+	// caller writes it on create or update. UNIQUE per (org_id,
+	// connector_key) where non-empty — inbound webhooks recover the
+	// connection from it, and a second install of the same remote account
+	// updates rather than duplicates.
 	ExternalAccountId string `json:"external_account_id" sortable:""`
 	// Credentials is the connector-owned secret material, a kind-discriminated
 	// union (see connection-credentials.go) — nil for a pending connection.
@@ -36,7 +47,8 @@ type Connection struct {
 	Credentials ConnectionCredentials `json:"credentials,omitempty"`
 	// Settings is connector-operational state (JSONB): machine-written sync
 	// cursors, watch-channel bookkeeping, plus any user-supplied configuration
-	// the manifest's config_schema declares.
+	// the manifest's config_schema declares. An update merges into it key by
+	// key (see connectorapi.UpdateConnectionRequest).
 	Settings map[string]any   `json:"settings"`
 	Status   ConnectionStatus `json:"status" sortable:""`
 	// StatusDetail carries the last error (token refresh failure, revoked

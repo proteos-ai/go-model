@@ -25,6 +25,7 @@ var displayNames = map[string]string{
 	"connection.events":           "Connection Events",
 	"connector.events":            "Connector Events",
 	"connector.inbound.events":    "Connector Inbound Events",
+	"connector_mapping.events":    "Connector Mapping Events",
 	"file-version-content.events": "File Content Events",
 }
 

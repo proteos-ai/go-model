@@ -3,6 +3,8 @@ package workflowmodel
 import (
 	"encoding/json"
 	"time"
+
+	metamodel "go.proteos.ai/model/meta"
 )
 
 // NodeRuntime selects which runtime executes a node type. `go` nodes are
@@ -125,6 +127,28 @@ type NodeProperty struct {
 	Options          []PropertyOption `json:"options,omitempty"`
 	DisplayOptions   *DisplayOptions  `json:"display_options,omitempty"`
 	TypeOptions      map[string]any   `json:"type_options,omitempty"`
+}
+
+// FilterFieldSpec is one field a `filter` property offers when its descriptor
+// declares the fields itself, under type_options.filter_fields, instead of
+// naming an entity whose schema supplies them
+// (type_options.filter_entity_parameter). It is for a node that filters
+// something other than records — a calendar event has no entity schema.
+//
+// Path is the dot path a condition stores as its field. Type is the attribute
+// type the filter editor picks operators and a value input by; Options are
+// the values of an enum field.
+type FilterFieldSpec struct {
+	Path    string                  `json:"path"`
+	Label   string                  `json:"label"`
+	Type    metamodel.AttributeType `json:"type"`
+	Options []FilterFieldSpecOption `json:"options,omitempty"`
+}
+
+// FilterFieldSpecOption is one value of an enum FilterFieldSpec.
+type FilterFieldSpecOption struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
 }
 
 // PropertyOption is one entry of an options/multi_options list, one repeatable

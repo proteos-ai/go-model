@@ -4,8 +4,8 @@ import "testing"
 
 func TestEntities_CanonicalSet(t *testing.T) {
 	entities := Entities()
-	if len(entities) != 80 {
-		t.Fatalf("expected 80 platform entities, got %d", len(entities))
+	if len(entities) != 82 {
+		t.Fatalf("expected 82 platform entities, got %d", len(entities))
 	}
 	seen := make(map[string]bool, len(entities))
 	for _, entity := range entities {
@@ -32,13 +32,13 @@ func TestSlugs_MatchEntities(t *testing.T) {
 		"hooks", "actions",
 		"workflows", "workflow-executions",
 		"knowledge-nodes", "knowledge-links", "knowledge-labels", "knowledge-spaces",
-		"agents", "prompts", "skills", "tools", "toolsets", "mcp-servers", "agent-sessions",
+		"agents", "prompts", "skills", "tools", "toolsets", "mcp-servers", "agent-sessions", "agent-flows",
 		"topics", "events",
 		"connections", "conversations", "messages", "agent-listeners", "transcriptions",
 		"glossary-terms", "mistranscribed-terms", "voice", "contacts", "conversation-filters",
 		"conversation-types", "contact-groups", "tone-profiles", "sending-rules", "email-signatures", "message-templates", "channel-actions",
 		"channel-events", "conversation-briefs", "conversation-notes", "conversation-tag-definitions", "conversation-tag-sets",
-		"conversation-tags", "conversation-objective-definitions", "conversation-objectives", "connectors",
+		"conversation-tags", "conversation-objective-definitions", "conversation-objectives", "connectors", "connector-mappings",
 		"calendar-connections", "calendars", "calendar-events", "calendar-event-types",
 		"scheduling-links", "scheduling-profiles", "availability-constraints",
 		"discovery-evidence", "discovery-interview-definitions",

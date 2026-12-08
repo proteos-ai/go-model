@@ -121,3 +121,13 @@ type TransferVoiceResponse struct {
 	// there how a turn that began before it stands.
 	IsTurnRunning bool `json:"is_turn_running"`
 }
+
+// InterruptVoiceRequest stops what the voice says now, in the caller's active
+// voice session: the person moved on (they pressed an agent flow path), so the
+// rest of the sentence is no longer wanted. Note is silent context the voice
+// model reads once it has stopped, such as which path the person chose; empty
+// for none.
+type InterruptVoiceRequest struct {
+	VoiceSessionId string `json:"voice_session_id"`
+	Note           string `json:"note,omitempty"`
+}

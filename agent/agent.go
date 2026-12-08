@@ -30,7 +30,7 @@ type Agent struct {
 	McpServers   []string    `json:"mcp_servers"`
 	Toolsets     []string    `json:"toolsets"`
 	// IsOrgDefault marks the single agent surfaced by default for the org (e.g. the
-	// Ask Proteos assistant). At most one agent per org may carry it.
+	// Ask Ava assistant). At most one agent per org may carry it.
 	IsOrgDefault bool `json:"is_org_default"`
 	// HasWorkspace marks an agent that runs beside the tabbed workspace in the web
 	// app. The service appends the workspace-mode section (tab client tools, app

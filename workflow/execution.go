@@ -59,6 +59,8 @@ const (
 	TriggerKindConnector TriggerKind = "connector"
 	// TriggerKindPlatformEvent fires on any catalogued platform bus topic.
 	TriggerKindPlatformEvent TriggerKind = "platform_event"
+	// TriggerKindCalendarEvent fires on a scheduling-service calendar event.
+	TriggerKindCalendarEvent TriggerKind = "calendar_event"
 	// TriggerKindWorkflow marks a child execution started by a parent workflow's
 	// execute-workflow intrinsic.
 	TriggerKindWorkflow TriggerKind = "workflow"

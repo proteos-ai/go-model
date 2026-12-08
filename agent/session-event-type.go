@@ -68,6 +68,21 @@ const (
 	// agent last said. It is the only event of a session that reports on another.
 	EventTypeDelegatedSessionUpdated EventType = "delegated_session.updated"
 
+	// EventTypeAgentFlowRunUpdated is written to the session of an agent flow
+	// run each time the run moves: its active step, the pills and the pages to
+	// open and close. The model never reads it: the step reaches the agent as
+	// the hidden context of a message or as a tool result.
+	EventTypeAgentFlowRunUpdated EventType = "agent_flow_run.updated"
+	// EventTypeAgentFlowRunPageFailed records that the surface could not open
+	// an auto page of the run's active step. The agent reads it with the next
+	// turn; it starts none.
+	EventTypeAgentFlowRunPageFailed EventType = "agent_flow_run.page_failed"
+	// EventTypeAgentFlowStartRequested asks the surface to start a flow the
+	// session's agent was asked for in a fresh session of the agent the flow
+	// starts with, so that session has that agent's client tools from the
+	// start. The model never reads it.
+	EventTypeAgentFlowStartRequested EventType = "agent_flow.start_requested"
+
 	// Span (observability) events.
 	EventTypeSpanModelRequestStart EventType = "span.model_request_start"
 	EventTypeSpanModelRequestEnd   EventType = "span.model_request_end"
@@ -140,6 +155,9 @@ var EventTypes = []EventType{
 	EventTypeSessionVoiceStarted,
 	EventTypeSessionVoiceEnded,
 	EventTypeDelegatedSessionUpdated,
+	EventTypeAgentFlowRunUpdated,
+	EventTypeAgentFlowRunPageFailed,
+	EventTypeAgentFlowStartRequested,
 	EventTypeSpanModelRequestStart,
 	EventTypeSpanModelRequestEnd,
 	EventTypeSpanOutcomeEvaluationStart,

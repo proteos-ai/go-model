@@ -113,7 +113,7 @@ type AppConfiguration struct {
 	Home *AppHome `json:"home,omitempty"`
 	// MenuSlug names the menu to show. Empty = the app's is_default menu.
 	MenuSlug string `json:"menu_slug,omitempty" sortable:""`
-	// DefaultAgentKey is the agent Ask Proteos preselects inside this app.
+	// DefaultAgentKey is the agent Ask Ava preselects inside this app.
 	// Empty = the org-default agent. Must be one of AgentKeys when that is set.
 	DefaultAgentKey string `json:"default_agent_key,omitempty" sortable:""`
 	// AgentKeys restricts the agents offered inside this app. Empty = every

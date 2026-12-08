@@ -65,6 +65,12 @@ func DecodeEventPayload(eventType EventType, raw json.RawMessage) (EventPayload,
 		return decodePayload(raw, empty, &SessionUpdatedPayload{})
 	case EventTypeDelegatedSessionUpdated:
 		return decodePayload(raw, empty, &DelegatedSessionUpdatedPayload{})
+	case EventTypeAgentFlowRunUpdated:
+		return decodePayload(raw, empty, &AgentFlowRunUpdatedPayload{})
+	case EventTypeAgentFlowRunPageFailed:
+		return decodePayload(raw, empty, &AgentFlowRunPageFailedPayload{})
+	case EventTypeAgentFlowStartRequested:
+		return decodePayload(raw, empty, &AgentFlowStartRequestedPayload{})
 	case EventTypeUserSpeech, EventTypeAgentSpeech:
 		return decodePayload(raw, empty, &SpeechPayload{})
 	case EventTypeUserVoiceRequest:

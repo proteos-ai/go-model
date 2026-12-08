@@ -39,6 +39,12 @@ const (
 	// honoured only on internal requests, so a client outside the cluster
 	// cannot relabel its traffic.
 	HeaderOrigin = "X-Proteos-Origin"
+	// HeaderConnectorMappingKey names the connector mapping a write is made
+	// for. connector-service sets it on the records it writes, and
+	// data-service copies it onto the record's event, so the mapping can tell
+	// its own writes from everyone else's. Honoured only on a request whose
+	// origin is OriginConnector.
+	HeaderConnectorMappingKey = "X-Proteos-Connector-Mapping-Key"
 )
 
 // IsEdge reports whether the origin is one of the gateway's.
@@ -65,4 +71,11 @@ func InternalOrigin(declared string) Origin {
 func OriginFrom(ctx context.Context) Origin {
 	origin, _ := ctx.Value(ContextTagOrigin).(Origin)
 	return origin
+}
+
+// ConnectorMappingKeyFrom reads the connector mapping the request acts for;
+// empty for every request that is not a connector mapping's write.
+func ConnectorMappingKeyFrom(ctx context.Context) string {
+	key, _ := ctx.Value(ContextTagConnectorMappingKey).(string)
+	return key
 }

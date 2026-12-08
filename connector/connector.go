@@ -45,6 +45,18 @@ type ConnectorManifest struct {
 	// service can validate.
 	ConfigSchema []metamodel.Attribute `json:"config_schema,omitempty"`
 	Methods      []MethodDeclaration   `json:"methods"`
+	// RemoteEntities index which methods are the CRUD verbs of each remote
+	// entity (see RemoteEntityDeclaration). Read through RemoteEntity.
+	RemoteEntities []RemoteEntityDeclaration `json:"remote_entities,omitempty"`
+	// Ingest declares the inbound handlers of a custom connector. nil for a
+	// connector without ingest and for pre-built connectors.
+	Ingest *IngestDeclaration `json:"ingest,omitempty"`
+	// OutboundCallsPerSecond is how many calls a second connector mappings
+	// make on ONE connection of this connector when they write record
+	// changes to it, across all replicas. Set it to what the vendor allows
+	// one account. 0 means the platform's default (10); at most
+	// MaxOutboundCallsPerSecond.
+	OutboundCallsPerSecond int `json:"outbound_calls_per_second,omitempty"`
 	// Capabilities are coarse, provider-neutral tags a first-party service
 	// filters the catalog by ("calendar": the connector's grant can drive
 	// scheduling-service's calendar mirror). snake_case, unique; declared by
@@ -55,6 +67,10 @@ type ConnectorManifest struct {
 	// in the connect wizard so operators can register it without digging
 	// through deployment config.
 	OAuthRedirectUri string `json:"oauth_redirect_uri,omitempty"`
+	// IngestWebhookUrl is COMPUTED on API reads (never stored): the address
+	// the vendor of a custom connector with a webhook handler calls. Set
+	// where a webhook is registered by hand in the vendor's app.
+	IngestWebhookUrl string `json:"ingest_webhook_url,omitempty"`
 	// HasDefaultAppCredentials is COMPUTED on API reads (never stored): true
 	// when the environment ships platform-default OAuth app credentials for
 	// this connector's variable keys, so the connect wizard can skip
@@ -70,6 +86,10 @@ type ConnectorManifest struct {
 	UpdatedAt  time.Time       `json:"updated_at" sortable:""`
 	UpdatedBy  common.UserRef  `json:"updated_by"`
 }
+
+// MaxOutboundCallsPerSecond is the most a connector may declare as its
+// OutboundCallsPerSecond.
+const MaxOutboundCallsPerSecond = 1000
 
 // EffectiveCredentialKinds resolves the supported-kinds list: an unset list
 // means the connector supports exactly its primary CredentialKind.

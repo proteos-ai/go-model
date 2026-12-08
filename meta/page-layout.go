@@ -565,7 +565,9 @@ func (FieldElement) LayoutType() LayoutElementType { return LayoutElementTypeFie
 // `FollowsParentEditMode` controls whether the list enters row-edit mode
 // together with the host page's edit mode: nil/true = follows the page
 // (default), false = independent — rows are only editable through the
-// list's own toggle.
+// list's own toggle. `IsFullBleed` runs the table to the left and right
+// edges of the page content (nil/false = the rounded panel); the renderer
+// falls back to the panel wherever the element cannot reach the edges.
 type RelatedListElement struct {
 	Type LayoutElementType `json:"type"`
 	CommonProps
@@ -573,6 +575,7 @@ type RelatedListElement struct {
 	ViaAttribute          string `json:"via_attribute"`
 	ListSlug              string `json:"list_slug,omitempty"`
 	FollowsParentEditMode *bool  `json:"follows_parent_edit_mode,omitempty"`
+	IsFullBleed           *bool  `json:"is_full_bleed,omitempty"`
 }
 
 func (RelatedListElement) isLayoutElement()              {}
@@ -717,6 +720,11 @@ type ListElement struct {
 	// Without it the first configured list wins.
 	SubjectEntityAttribute string `json:"subject_entity_attribute,omitempty"`
 	PageSize               *int   `json:"page_size,omitempty"`
+	// IsFullBleed runs the table to the left and right edges of the page
+	// content and, under `height: fill`, down to its bottom. nil/false = the
+	// rounded panel; the renderer falls back to it wherever the element cannot
+	// reach the edges (in a card, beside a sibling, next to a side panel).
+	IsFullBleed *bool `json:"is_full_bleed,omitempty"`
 }
 
 func (ListElement) isLayoutElement()              {}

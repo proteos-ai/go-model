@@ -48,7 +48,7 @@ func TestPageLayout_RoundTrip(t *testing.T) {
           { "id": "activity", "label": "Activity",
             "content": { "type": "component", "component_slug": "activity-feed" } },
           { "id": "contacts", "label": "Contacts",
-            "content": { "type": "related_list", "related_entity_slug": "contact", "via_attribute": "accountId", "follows_parent_edit_mode": false } },
+            "content": { "type": "related_list", "related_entity_slug": "contact", "via_attribute": "accountId", "follows_parent_edit_mode": false, "is_full_bleed": true } },
           { "id": "primary", "label": "Primary contact",
             "content": { "type": "related_record", "related_entity_slug": "contact", "via_attribute": "accountId", "page_slug": "contact-detail" } }
         ]
@@ -96,6 +96,9 @@ func TestPageLayout_RoundTrip(t *testing.T) {
 		if related.FollowsParentEditMode == nil || *related.FollowsParentEditMode {
 			t.Errorf("followsParentEditMode: want false, got %v", related.FollowsParentEditMode)
 		}
+		if related.IsFullBleed == nil || !*related.IsFullBleed {
+			t.Errorf("isFullBleed: want true, got %v", related.IsFullBleed)
+		}
 		record, ok := tabs.Tabs[2].Content.(*RelatedRecordElement)
 		if !ok {
 			t.Fatalf("tabs[2].content: want *RelatedRecordElement, got %T", tabs.Tabs[2].Content)
@@ -125,6 +128,30 @@ func TestPageLayout_RoundTrip(t *testing.T) {
 	var roundTripped PageLayout
 	if err := json.Unmarshal(out, &roundTripped); err != nil {
 		t.Fatalf("re-unmarshal: %v", err)
+	}
+}
+
+// is_full_bleed survives a round trip on a list and stays off the wire when
+// unset, so existing layouts keep their exact bytes.
+func TestListElement_FullBleedRoundTrip(t *testing.T) {
+	for _, tc := range []struct {
+		src  string
+		want bool
+	}{
+		{`{"version":1,"main":{"type":"list","list_slugs":["open-deals"],"is_full_bleed":true}}`, true},
+		{`{"version":1,"main":{"type":"list","list_slugs":["open-deals"]}}`, false},
+	} {
+		var layout PageLayout
+		if err := json.Unmarshal([]byte(tc.src), &layout); err != nil {
+			t.Fatalf("unmarshal: %v", err)
+		}
+		out, err := json.Marshal(&layout)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		if got := strings.Contains(string(out), `"is_full_bleed":true`); got != tc.want {
+			t.Errorf("%s: is_full_bleed on the wire = %v, want %v (got %s)", tc.src, got, tc.want, out)
+		}
 	}
 }
 

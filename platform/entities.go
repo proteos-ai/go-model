@@ -85,6 +85,9 @@ var platformEntities = []PlatformEntity{
 	{Slug: EntitySlugToolsets, Name: "Toolsets"},
 	{Slug: EntitySlugMcpServers, Name: "MCP Servers"},
 	{Slug: EntitySlugAgentSessions, Name: "Agent Sessions"},
+	// Agent flows: module-deployed guided journeys. Org-level configuration —
+	// who is offered a flow is its audience, not a row grant.
+	{Slug: EntitySlugAgentFlows, Name: "Agent Flows"},
 	// Messaging bus (event-service)
 	{Slug: "topics", Name: "Topics"},
 	{Slug: "events", Name: "Events"},
@@ -159,6 +162,11 @@ var platformEntities = []PlatformEntity{
 	// Connectors (connector-service). `connections` above is shared; this is
 	// the manifest catalog.
 	{Slug: "connectors", Name: "Connectors"},
+	// Connector mappings (connector-service): how a connector's remote
+	// entities map to entities, with their extensions, links and failures. A
+	// slug of its own, because a mapping writes records and writes to the
+	// connected system, which reading the connector catalog must not imply.
+	{Slug: "connector-mappings", Name: "Connector Mappings"},
 	// Scheduling (scheduling-service). The calendar mirror and the base
 	// scheduling primitive; business objects (appointments, interviews) live in
 	// modules and link back through calendar_event.record.
@@ -221,6 +229,7 @@ const (
 	EntitySlugToolsets      = "toolsets"
 	EntitySlugMcpServers    = "mcp-servers"
 	EntitySlugAgentSessions = "agent-sessions"
+	EntitySlugAgentFlows    = "agent-flows"
 )
 
 // conversation-service's scoped slugs: the three entity types whose

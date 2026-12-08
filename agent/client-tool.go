@@ -34,6 +34,9 @@ type SessionTool struct {
 	Description string          `json:"description,omitempty"`
 	InputSchema json.RawMessage `json:"input_schema,omitempty"`
 	IsReadOnly  bool            `json:"is_read_only,omitempty"`
+	// IsAgentFlowStepTool marks a tool the session has only while an agent
+	// flow step that names it is active.
+	IsAgentFlowStepTool bool `json:"is_agent_flow_step_tool,omitempty"`
 }
 
 // UnmarshalJSON decodes the discriminated binding by kind (mirrors Tool.UnmarshalJSON),

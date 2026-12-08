@@ -20,6 +20,11 @@ type CreateConnectionRequest struct {
 	Scope        connectormodel.ConnectionScope `json:"scope" validate:"required"`
 	Settings     map[string]any                 `json:"settings"`
 	Credentials  *WriteCredentialsRequest       `json:"credentials,omitempty"`
+	// ExecutedAs: see connectormodel.Connection.ExecutedAs.
+	ExecutedAs *common.UserRef `json:"executed_as,omitempty"`
+	// ExternalAccountId is accepted only for a connection of a static kind
+	// (api_key, basic, bot_token): see connectormodel.Connection.ExternalAccountId.
+	ExternalAccountId string `json:"external_account_id,omitempty"`
 }
 
 // WriteCredentialsRequest is the write-only credential payload for
@@ -34,9 +39,19 @@ type WriteCredentialsRequest struct {
 }
 
 type UpdateConnectionRequest struct {
-	DisplayName *string                  `json:"display_name,omitempty"`
+	DisplayName *string `json:"display_name,omitempty"`
+	// Settings is merged into the stored settings key by key: a key that is
+	// sent is set, a key that is left out stays, and a key sent as null is
+	// removed. The merge is one level deep: an object value replaces the
+	// stored object. Keys the platform writes itself (the sync state of a
+	// custom connector) are ignored.
 	Settings    *map[string]any          `json:"settings,omitempty"`
 	Credentials *WriteCredentialsRequest `json:"credentials,omitempty"`
+	// ExecutedAs: absent leaves it, null clears it, a user reference sets it.
+	ExecutedAs common.Optional[common.UserRef] `json:"executed_as,omitzero"`
+	// ExternalAccountId: absent leaves it, "" clears it. Accepted only for a
+	// connection of a static kind (api_key, basic, bot_token).
+	ExternalAccountId *string `json:"external_account_id,omitempty"`
 }
 
 // InstallConnectionResponse is returned by POST /connections/:id/install: the
@@ -72,18 +87,22 @@ type GetManyConnectionsResponse struct {
 // method rows land on function-service afterwards and are resolved lazily at
 // catalog time.
 type UpsertConnectorRequest struct {
-	Title                    string                               `json:"title" validate:"required"`
-	Description              string                               `json:"description,omitempty"`
-	Icon                     string                               `json:"icon,omitempty"`
-	LogoUrl                  string                               `json:"logo_url,omitempty"`
-	CredentialKind           connectormodel.CredentialKind        `json:"credential_kind" validate:"required"`
-	SupportedCredentialKinds []connectormodel.CredentialKind      `json:"supported_credential_kinds,omitempty"`
-	OAuth                    *connectormodel.OAuthConfig          `json:"oauth,omitempty"`
-	ServiceAccount           *connectormodel.ServiceAccountConfig `json:"service_account,omitempty"`
-	ConfigSchema             []metamodel.Attribute                `json:"config_schema,omitempty"`
-	Methods                  []connectormodel.MethodDeclaration   `json:"methods,omitempty"`
-	Capabilities             []string                             `json:"capabilities,omitempty"`
-	ModuleSlug               string                               `json:"module_slug,omitempty"`
+	Title                    string                                   `json:"title" validate:"required"`
+	Description              string                                   `json:"description,omitempty"`
+	Icon                     string                                   `json:"icon,omitempty"`
+	LogoUrl                  string                                   `json:"logo_url,omitempty"`
+	CredentialKind           connectormodel.CredentialKind            `json:"credential_kind" validate:"required"`
+	SupportedCredentialKinds []connectormodel.CredentialKind          `json:"supported_credential_kinds,omitempty"`
+	OAuth                    *connectormodel.OAuthConfig              `json:"oauth,omitempty"`
+	ServiceAccount           *connectormodel.ServiceAccountConfig     `json:"service_account,omitempty"`
+	ConfigSchema             []metamodel.Attribute                    `json:"config_schema,omitempty"`
+	Methods                  []connectormodel.MethodDeclaration       `json:"methods,omitempty"`
+	RemoteEntities           []connectormodel.RemoteEntityDeclaration `json:"remote_entities,omitempty"`
+	Ingest                   *connectormodel.IngestDeclaration        `json:"ingest,omitempty"`
+	Capabilities             []string                                 `json:"capabilities,omitempty"`
+	// OutboundCallsPerSecond: see connectormodel.ConnectorManifest.
+	OutboundCallsPerSecond int    `json:"outbound_calls_per_second,omitempty"`
+	ModuleSlug             string `json:"module_slug,omitempty"`
 }
 
 type GetManyConnectorsQuery struct {

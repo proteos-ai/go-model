@@ -192,3 +192,22 @@ type SplitContactRequest struct {
 	AddressIds    []string `json:"address_ids"`
 	RecordLinkIds []string `json:"record_link_ids"`
 }
+
+// ReassignContactHistoryRequest points the history copies of a contact's
+// addresses — conversation and message participant entries, channel events
+// and actions — that still name another contact at it: the repair for
+// addresses moved before split and undo-merge carried their history along.
+// Only entries naming one of FromContactIds (or a contact merged into one)
+// change. AddressIds defaults to all of the contact's addresses.
+type ReassignContactHistoryRequest struct {
+	FromContactIds []string `json:"from_contact_ids" binding:"required"`
+	AddressIds     []string `json:"address_ids"`
+}
+
+// ReassignContactHistoryResponse counts the rows rewritten.
+type ReassignContactHistoryResponse struct {
+	Conversations  int `json:"conversations"`
+	Messages       int `json:"messages"`
+	ChannelEvents  int `json:"channel_events"`
+	ChannelActions int `json:"channel_actions"`
+}
