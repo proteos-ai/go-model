@@ -57,6 +57,11 @@ type ConnectorManifest struct {
 	// one account. 0 means the platform's default (10); at most
 	// MaxOutboundCallsPerSecond.
 	OutboundCallsPerSecond int `json:"outbound_calls_per_second,omitempty"`
+	// SetupLink points the person connecting at a step to finish in the
+	// provider before authorizing, shown by the connect wizard (Salesforce:
+	// install the Proteos package, which carries the OAuth app). nil when
+	// there is none.
+	SetupLink *SetupLink `json:"setup_link,omitempty"`
 	// Capabilities are coarse, provider-neutral tags a first-party service
 	// filters the catalog by ("calendar": the connector's grant can drive
 	// scheduling-service's calendar mirror). snake_case, unique; declared by
@@ -157,6 +162,41 @@ type OAuthConfig struct {
 	// IdentityProbe derives external_account_id + display_name after the code
 	// exchange; nil means the connection keeps an empty external identity.
 	IdentityProbe *IdentityProbe `json:"identity_probe,omitempty"`
+	// TokenResponseFields lists the non-secret, provider-specific string
+	// fields of the token response the broker keeps on the credentials as
+	// ProviderMetadata (Salesforce: instance_url, id). Fields not listed are
+	// dropped. Never list a secret here: metadata is not redacted.
+	TokenResponseFields []string `json:"token_response_fields,omitempty"`
+	// LoginHost lets each connection choose the provider host its OAuth
+	// flow runs against (Salesforce: login.salesforce.com, a sandbox's
+	// test.salesforce.com, or the org's My Domain). AuthUrl, TokenUrl and
+	// IdentityProbe.Url then contain the LoginHostPlaceholder.
+	LoginHost *LoginHostConfig `json:"login_host,omitempty"`
+}
+
+// SetupLink is a step in the provider the connect wizard links to before
+// the connection is authorized. Url is https; with an OAuth LoginHost config
+// it may start with https://{login_host}/, and the wizard fills in the host
+// the person entered for the connection.
+type SetupLink struct {
+	Label       string `json:"label"`
+	Description string `json:"description,omitempty"`
+	Url         string `json:"url"`
+}
+
+// LoginHostPlaceholder marks where the connection's login host goes in the
+// OAuth URLs of a manifest with a LoginHost config.
+const LoginHostPlaceholder = "{login_host}"
+
+// LoginHostConfig names the connection setting that holds the login host and
+// the host suffixes it may end with, so a connection can never send its
+// client secret or refresh token to a host outside the provider's domains.
+type LoginHostConfig struct {
+	SettingKey string `json:"setting_key"`
+	// Default applies when the connection leaves the setting empty.
+	Default string `json:"default,omitempty"`
+	// AllowedSuffixes each start with a dot, such as ".salesforce.com".
+	AllowedSuffixes []string `json:"allowed_suffixes"`
 }
 
 // ServiceAccountConfig is the per-connector service-account wiring. Like the
@@ -182,6 +222,10 @@ type IdentityProbe struct {
 	// (e.g. "email", "user.real_name").
 	AccountIdPath   string `json:"account_id_path"`
 	DisplayNamePath string `json:"display_name_path,omitempty"`
+	// AccountIdSegment (token_response only) picks one segment, counted from
+	// the end starting at 0, of the URL path in the AccountIdPath field.
+	// nil uses the whole value.
+	AccountIdSegment *int `json:"account_id_segment,omitempty"`
 }
 
 // IdentityProbeSource enumerates where identity claims come from.
@@ -190,4 +234,10 @@ type IdentityProbeSource string
 const (
 	IdentityProbeSourceIdToken  IdentityProbeSource = "id_token"
 	IdentityProbeSourceEndpoint IdentityProbeSource = "endpoint"
+	// IdentityProbeSourceTokenResponse reads the identity from the token
+	// response's ProviderMetadata (the fields in TokenResponseFields), with
+	// no extra call. AccountIdPath names a field; a URL-valued field yields
+	// its path segment at AccountIdSegment (Salesforce's id
+	// https://login.salesforce.com/id/<orgId>/<userId>: segment 1 is the org).
+	IdentityProbeSourceTokenResponse IdentityProbeSource = "token_response"
 )

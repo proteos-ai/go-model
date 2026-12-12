@@ -9,6 +9,9 @@ import (
 type GetManyExecutionsQuery struct {
 	WorkflowKey *string `json:"workflow_key" form:"workflow_key" db:"workflow_key"`
 	Status      *string `json:"status" form:"status" db:"status"`
+	// ManagedBy filters org | platform. The service pins it to org for
+	// anyone but a platform admin.
+	ManagedBy *string `json:"managed_by" form:"managed_by" db:"managed_by"`
 	common.Pagination
 	common.Sorting
 }

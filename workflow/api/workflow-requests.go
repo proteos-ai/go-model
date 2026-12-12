@@ -14,11 +14,14 @@ import (
 // kebab-case identifier (composite-PK'd with org_id). Status starts active; the
 // graph is validated server-side (exactly one trigger node → action nodes).
 type CreateWorkflowRequest struct {
-	Key         string                      `json:"key" validate:"required"`
-	Name        string                      `json:"name" validate:"required"`
-	Description string                      `json:"description"`
-	ModuleSlug  string                      `json:"module_slug"`
-	Graph       workflowmodel.WorkflowGraph `json:"graph"`
+	Key         string `json:"key" validate:"required"`
+	Name        string `json:"name" validate:"required"`
+	Description string `json:"description"`
+	ModuleSlug  string `json:"module_slug"`
+	// ManagedBy stamps the workflow org | platform. Empty keeps the stored
+	// value (org on create). Only a platform admin may set or clear platform.
+	ManagedBy common.ManagedBy            `json:"managed_by,omitempty"`
+	Graph     workflowmodel.WorkflowGraph `json:"graph"`
 }
 
 // UpdateWorkflowRequest fully replaces the workflow's metadata + graph (a partial
@@ -45,6 +48,9 @@ type GetManyWorkflowsQuery struct {
 	NameContains *string `json:"name[contains]" form:"name[contains]" db:"name" op:"contains"`
 	Status       *string `json:"status" form:"status" db:"status"`
 	ModuleSlug   *string `json:"module_slug" form:"module_slug" db:"module_slug"`
+	// ManagedBy filters org | platform. The service pins it to org for
+	// anyone but a platform admin.
+	ManagedBy *string `json:"managed_by" form:"managed_by" db:"managed_by"`
 	common.Pagination
 	common.Sorting
 }

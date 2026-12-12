@@ -10,6 +10,10 @@ type DeployModuleRequest struct {
 	Version     string `json:"version" validate:"required"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
+	// ManagedBy stamps the module org | platform (module.json "managed_by").
+	// Empty keeps the stored value (org on create). Only a platform admin may
+	// set or clear platform.
+	ManagedBy common.ManagedBy `json:"managed_by,omitempty" form:"managed_by"`
 }
 
 type UpdateModuleRequest struct {
@@ -24,6 +28,7 @@ type GetManyModulesQuery struct {
 	FileId        *string                 `json:"file_id" db:"file_id"`
 	Status        *metamodel.ModuleStatus `json:"status" db:"status"`
 	Version       *string                 `json:"version" db:"version"`
+	ManagedBy     *string                 `json:"managed_by" db:"managed_by"`
 	CreatedBy     *string                 `json:"created_by" db:"created_by->>'id'"`
 	UpdatedBy     *string                 `json:"updated_by" db:"updated_by->>'id'"`
 	common.Pagination

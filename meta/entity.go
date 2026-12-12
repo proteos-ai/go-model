@@ -28,9 +28,13 @@ type Entity struct {
 	// metamodel.EffectiveDuplicatePolicy, never off the pointer directly.
 	ContactBinding *ContactBinding `json:"contact_binding,omitempty"`
 	ModuleSlug     string          `json:"module_slug" sortable:""`
-	Description    string          `json:"description" sortable:""`
-	TitleTemplate  string          `json:"title_template" sortable:""`
-	Attributes     []Attribute     `json:"attributes"`
+	// ManagedBy is who controls the definition. Only a platform admin may
+	// change or delete a platform-managed entity; everyone with record access
+	// still reads and writes its records, and an org may still extend it.
+	ManagedBy     common.ManagedBy `json:"managed_by" sortable:""`
+	Description   string           `json:"description" sortable:""`
+	TitleTemplate string           `json:"title_template" sortable:""`
+	Attributes    []Attribute      `json:"attributes"`
 	// UniqueConstraints are the entity's composite (2+ attribute) unique
 	// constraints. One-attribute constraints are `is_unique` on the attribute;
 	// metamodel.EffectiveUniqueConstraints folds both into the list

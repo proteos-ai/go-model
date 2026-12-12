@@ -44,12 +44,16 @@ type Workflow struct {
 	Description string `json:"description"`
 	// ModuleSlug attributes the workflow to the module that deployed it
 	// (empty = not module-owned), mirroring every other module-deployable kind.
-	ModuleSlug string         `json:"module_slug" sortable:""`
-	Status     WorkflowStatus `json:"status" sortable:""`
-	Graph      WorkflowGraph  `json:"graph"`
-	Version    int            `json:"version" sortable:""`
-	CreatedAt  time.Time      `json:"created_at" sortable:""`
-	CreatedBy  common.UserRef `json:"created_by"`
-	UpdatedAt  time.Time      `json:"updated_at" sortable:""`
-	UpdatedBy  common.UserRef `json:"updated_by"`
+	ModuleSlug string `json:"module_slug" sortable:""`
+	// ManagedBy is who controls the definition. A platform-managed workflow
+	// is hidden from everyone but platform admins, its runs included; its
+	// triggers fire as usual.
+	ManagedBy common.ManagedBy `json:"managed_by" sortable:""`
+	Status    WorkflowStatus   `json:"status" sortable:""`
+	Graph     WorkflowGraph    `json:"graph"`
+	Version   int              `json:"version" sortable:""`
+	CreatedAt time.Time        `json:"created_at" sortable:""`
+	CreatedBy common.UserRef   `json:"created_by"`
+	UpdatedAt time.Time        `json:"updated_at" sortable:""`
+	UpdatedBy common.UserRef   `json:"updated_by"`
 }

@@ -102,10 +102,13 @@ type ExecutionTriggerContext struct {
 // ran against (never a graph copy); per-node results live in the append-only
 // NodeExecution rows keyed by (execution_id, node_id, run_index).
 type WorkflowExecution struct {
-	OrgId              string                  `json:"org_id"`
-	Id                 string                  `json:"id" sortable:""`
-	WorkflowKey        string                  `json:"workflow_key" sortable:""`
-	WorkflowVersion    int                     `json:"workflow_version" sortable:""`
+	OrgId           string `json:"org_id"`
+	Id              string `json:"id" sortable:""`
+	WorkflowKey     string `json:"workflow_key" sortable:""`
+	WorkflowVersion int    `json:"workflow_version" sortable:""`
+	// ManagedBy is copied from the workflow when the execution starts, so a
+	// platform workflow's runs stay hidden without a join to the workflow.
+	ManagedBy          common.ManagedBy        `json:"managed_by"`
 	Status             ExecutionStatus         `json:"status" sortable:""`
 	TriggerContext     ExecutionTriggerContext `json:"trigger_context"`
 	TemporalWorkflowId string                  `json:"temporal_workflow_id,omitempty"`

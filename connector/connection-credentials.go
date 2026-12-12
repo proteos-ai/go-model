@@ -58,6 +58,12 @@ type OAuthCredentials struct {
 	TokenExpiresAt *time.Time `json:"token_expires_at,omitempty"`
 	// GrantedScopes records what the external side actually granted (diagnostics).
 	GrantedScopes string `json:"granted_scopes,omitempty"`
+	// ProviderMetadata keeps the non-secret token-response fields the
+	// manifest lists in OAuthConfig.TokenResponseFields (Salesforce's
+	// instance_url and id), refreshed with every token. Connector code reads
+	// it through kit.ConnectionHandle.ProviderMetadata. Not secret, so not
+	// redacted.
+	ProviderMetadata map[string]string `json:"provider_metadata,omitempty"`
 }
 
 func (OAuthCredentials) isConnectionCredentials() {}

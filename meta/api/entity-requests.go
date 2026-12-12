@@ -20,9 +20,12 @@ type CreateEntityRequest struct {
 	// field never shows up as drift. Writes apply flag when it is unset.
 	ContactBinding *metamodel.ContactBinding `json:"contact_binding,omitempty"`
 	ModuleSlug     string                    `json:"module_slug"`
-	Description    string                    `json:"description"`
-	TitleTemplate  string                    `json:"title_template"`
-	Attributes     []metamodel.Attribute     `json:"attributes"`
+	// ManagedBy stamps the entity org | platform. Empty keeps the stored
+	// value (org on create). Only a platform admin may set or clear platform.
+	ManagedBy     common.ManagedBy      `json:"managed_by,omitempty"`
+	Description   string                `json:"description"`
+	TitleTemplate string                `json:"title_template"`
+	Attributes    []metamodel.Attribute `json:"attributes"`
 	// UniqueConstraints are the composite unique constraints (see
 	// metamodel.UniqueConstraint). Manifest-driven full-replacement on upsert:
 	// omitted means none.
@@ -39,9 +42,11 @@ type UpdateEntityRequest struct {
 	// with a nil vs empty slice).
 	ContactBinding *metamodel.ContactBinding `json:"contact_binding,omitempty"`
 	ModuleSlug     *string                   `json:"module_slug,omitempty"`
-	Description    *string                   `json:"description,omitempty"`
-	TitleTemplate  *string                   `json:"title_template,omitempty"`
-	Attributes     *[]metamodel.Attribute    `json:"attributes,omitempty"`
+	// ManagedBy nil leaves the stored value alone.
+	ManagedBy     *common.ManagedBy      `json:"managed_by,omitempty"`
+	Description   *string                `json:"description,omitempty"`
+	TitleTemplate *string                `json:"title_template,omitempty"`
+	Attributes    *[]metamodel.Attribute `json:"attributes,omitempty"`
 	// UniqueConstraints nil leaves the stored list alone; a non-nil pointer
 	// (an empty list included) replaces it.
 	UniqueConstraints *[]metamodel.UniqueConstraint `json:"unique_constraints,omitempty"`
@@ -58,6 +63,7 @@ type GetManyEntitiesQuery struct {
 	NameContains *string `json:"name[contains]" db:"name" op:"contains"`
 	IsRemote     *bool   `json:"is_remote" db:"is_remote"`
 	ModuleSlug   *string `json:"module_slug" db:"module_slug"`
+	ManagedBy    *string `json:"managed_by" db:"managed_by"`
 	CreatedBy    *string `json:"created_by" db:"created_by->>'id'"`
 	UpdatedBy    *string `json:"updated_by" db:"updated_by->>'id'"`
 	WithSchema   *bool   `json:"with_schema"`
