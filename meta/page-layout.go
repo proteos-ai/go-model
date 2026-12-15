@@ -772,16 +772,29 @@ func (WorkflowTriggerElement) LayoutType() LayoutElementType { return LayoutElem
 // shows the choice); HostUserId pins one of its hosts; ContactId is a Liquid
 // template over the page scope ({{ params.contact_id }}, {{ record.contact_id }})
 // that binds the booking to a known contact (no name / email asked).
+// Record names the business record the booking is for (Liquid templates,
+// e.g. the page's own record); the booked event carries it from creation.
+// Notes (a Liquid template) is sent with the booking, before the booker's.
 type SchedulingPickerElement struct {
 	Type LayoutElementType `json:"type"`
 	CommonProps
-	LinkKey    string `json:"link_key"`
-	TypeKey    string `json:"type_key,omitempty"`
-	HostUserId string `json:"host_user_id,omitempty"`
-	ContactId  string `json:"contact_id,omitempty"`
+	LinkKey    string                  `json:"link_key"`
+	TypeKey    string                  `json:"type_key,omitempty"`
+	HostUserId string                  `json:"host_user_id,omitempty"`
+	ContactId  string                  `json:"contact_id,omitempty"`
+	Record     *SchedulingPickerRecord `json:"record,omitempty"`
+	Notes      string                  `json:"notes,omitempty"`
 	// IsHeaderHidden drops the link name + hosts header (the page around the
 	// element already says whose time it is).
 	IsHeaderHidden bool `json:"is_header_hidden,omitempty"`
+}
+
+// SchedulingPickerRecord is the record a scheduling_picker books for: both
+// parts are Liquid templates over the page scope ({{ entity.slug }},
+// {{ record.id }}).
+type SchedulingPickerRecord struct {
+	EntitySlug string `json:"entity_slug"`
+	RecordId   string `json:"record_id"`
 }
 
 func (SchedulingPickerElement) isLayoutElement() {}

@@ -23,15 +23,20 @@ type BookingContact struct {
 // StartAt must be a slot the link currently offers; the type's duration
 // sets the end. HostUserId narrows to one of the link's hosts (needed with
 // is_host_selectable; a plain round_robin link elects the host itself).
+// Record links the booked event to the business record it is for (a demo
+// form, an application); it rides on the event from its creation, so the
+// created platform event already carries it. Accepted on both routes with
+// no access check on the record: it is a back-link, not a write.
 type BookSchedulingLinkRequest struct {
 	// TypeKey picks the type on a multi-type link (optional when the link
 	// offers one).
-	TypeKey    string         `json:"type_key,omitempty" validate:"omitempty,max=128"`
-	StartAt    time.Time      `json:"start_at" validate:"required"`
-	Timezone   string         `json:"timezone" validate:"required,max=64"`
-	Contact    BookingContact `json:"contact"`
-	Notes      string         `json:"notes" validate:"max=4096"`
-	HostUserId string         `json:"host_user_id,omitempty" validate:"omitempty,max=64"`
+	TypeKey    string                     `json:"type_key,omitempty" validate:"omitempty,max=128"`
+	StartAt    time.Time                  `json:"start_at" validate:"required"`
+	Timezone   string                     `json:"timezone" validate:"required,max=64"`
+	Contact    BookingContact             `json:"contact"`
+	Notes      string                     `json:"notes" validate:"max=4096"`
+	HostUserId string                     `json:"host_user_id,omitempty" validate:"omitempty,max=64"`
+	Record     *schedulingmodel.RecordRef `json:"record,omitempty"`
 }
 
 // BookSchedulingLinkResponse is the authenticated booking answer: the

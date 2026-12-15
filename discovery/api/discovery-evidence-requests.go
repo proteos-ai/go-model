@@ -83,30 +83,32 @@ type UpdateDiscoveryEvidenceFrameRequest struct {
 	Comment string `json:"comment" validate:"max=5000"`
 }
 
-// UpdateDiscoveryEvidenceStatusRequest is the platform-admin review verb
+// UpdateDiscoveryEvidenceStatusRequest is the review verb: the org's
+// (PATCH /evidence/:id/status) and the platform admin's
 // (PATCH /platform/evidence/:id/status).
 type UpdateDiscoveryEvidenceStatusRequest struct {
 	Status discoverymodel.DiscoveryEvidenceStatus `json:"status" validate:"required,oneof=new reviewed archived"`
 }
 
 // GetManyDiscoveryEvidenceQuery lists evidence in the caller's org (own rows
-// under a scoped grant, every row under the unscoped read).
+// under a scoped grant, every row under the unscoped read), optionally within
+// a created window [created_from, created_to).
 type GetManyDiscoveryEvidenceQuery struct {
-	Kind     *string `json:"kind" form:"kind" validate:"omitempty,oneof=screenshot recording feedback"`
-	Category *string `json:"category" form:"category" validate:"omitempty,oneof=bug idea question praise other"`
-	Status   *string `json:"status" form:"status" validate:"omitempty,oneof=new reviewed archived"`
-	Source   *string `json:"source" form:"source" validate:"omitempty,oneof=web extension"`
+	Kind        *string    `json:"kind" form:"kind" validate:"omitempty,oneof=screenshot recording feedback"`
+	Category    *string    `json:"category" form:"category" validate:"omitempty,oneof=bug idea question praise other"`
+	Status      *string    `json:"status" form:"status" validate:"omitempty,oneof=new reviewed archived"`
+	Source      *string    `json:"source" form:"source" validate:"omitempty,oneof=web extension"`
+	CreatedFrom *time.Time `json:"created_from" form:"created_from" time_format:"2006-01-02T15:04:05Z07:00"`
+	CreatedTo   *time.Time `json:"created_to" form:"created_to" time_format:"2006-01-02T15:04:05Z07:00"`
 	common.Pagination
 	common.Sorting
 }
 
 // GetManyPlatformDiscoveryEvidenceQuery is the cross-org listing for platform
-// admins: the org filter plus a created window.
+// admins: the org query plus an org filter.
 type GetManyPlatformDiscoveryEvidenceQuery struct {
 	GetManyDiscoveryEvidenceQuery
-	OrgId       *string    `json:"org_id" form:"org_id"`
-	CreatedFrom *time.Time `json:"created_from" form:"created_from" time_format:"2006-01-02T15:04:05Z07:00"`
-	CreatedTo   *time.Time `json:"created_to" form:"created_to" time_format:"2006-01-02T15:04:05Z07:00"`
+	OrgId *string `json:"org_id" form:"org_id"`
 }
 
 type GetManyDiscoveryEvidenceResponse struct {
