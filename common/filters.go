@@ -83,3 +83,24 @@ func ValidateFilterGroup(path string, group *FilterGroup) []FilterGroupValidatio
 	walk(path, group)
 	return problems
 }
+
+// FilterFields lists the fields a predicate tree reads, in tree order and
+// without repeats.
+func FilterFields(group FilterGroup) []string {
+	var fields []string
+	seen := map[string]bool{}
+	var walk func(current FilterGroup)
+	walk = func(current FilterGroup) {
+		for _, element := range current.Elements {
+			if !seen[element.Field] {
+				seen[element.Field] = true
+				fields = append(fields, element.Field)
+			}
+		}
+		for _, nested := range current.Groups {
+			walk(nested)
+		}
+	}
+	walk(group)
+	return fields
+}

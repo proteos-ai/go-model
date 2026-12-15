@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"go.proteos.ai/model/common"
 	"golang.org/x/exp/slices"
 )
 
@@ -48,4 +49,11 @@ type RelationAttributeMeta struct {
 	Predicate         string         `json:"predicate"`
 	Description       string         `json:"description,omitempty"`
 	OnDelete          OnDeleteAction `json:"on_delete"`
+	// Filter narrows which related records may be linked, over the related
+	// entity's fields. A value may reference the host record being edited with
+	// common.RecordReferencePrefix (`$record.company`) or the writer with
+	// common.CurrentUser. Pickers offer only matching records, and
+	// data-service rejects a write that links a record outside it. nil = any
+	// record.
+	Filter *common.FilterGroup `json:"filter,omitempty"`
 }

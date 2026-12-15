@@ -1,5 +1,7 @@
 package metamodel
 
+import "go.proteos.ai/model/common"
+
 // AttributeType represents JSON Schema compatible types plus extensions
 type AttributeType string
 
@@ -36,6 +38,12 @@ type Attribute struct {
 	IsRequired bool `json:"is_required"`         // Is this field required?
 	IsNullable bool `json:"is_nullable"`         // Can be null?
 	IsUnique   bool `json:"is_unique,omitempty"` // Must be unique across records
+
+	// RequiredWhen makes the attribute required while the record matches this
+	// filter (lost_reason when stage is lost). Evaluated on the record itself,
+	// so its fields name this entity's top-level attributes. data-service
+	// enforces it and IsRequired on every write; nil = no condition.
+	RequiredWhen *common.FilterGroup `json:"required_when,omitempty"`
 
 	// IsReadOnly marks server-managed fields (id, created_at, updated_at). These
 	// are surfaced in schemas but rejected on create/update payloads.
