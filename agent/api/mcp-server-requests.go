@@ -9,6 +9,7 @@ type CreateMcpServerRequest struct {
 	Key        string                   `json:"key" validate:"required"`
 	Name       string                   `json:"name" validate:"required"`
 	ModuleSlug string                   `json:"module_slug"`
+	CatalogKey string                   `json:"catalog_key,omitempty"`
 	Url        string                   `json:"url" validate:"required"`
 	Auth       agentmodel.McpServerAuth `json:"auth"`
 }
@@ -24,6 +25,7 @@ type GetManyMcpServersQuery struct {
 	Key          *string `json:"key" form:"key" db:"key"`
 	Name         *string `json:"name" form:"name" db:"name"`
 	ModuleSlug   *string `json:"module_slug" form:"module_slug" db:"module_slug"`
+	CatalogKey   *string `json:"catalog_key" form:"catalog_key" db:"catalog_key"`
 	NameContains *string `json:"name[contains]" form:"name[contains]" db:"name" op:"contains"`
 	common.Pagination
 	common.Sorting
@@ -59,4 +61,17 @@ type ListMcpServerToolsResponse struct {
 // GetMcpConnectionStatusResponse wraps an MCP server's derived connection status.
 type GetMcpConnectionStatusResponse struct {
 	Data agentmodel.McpConnectionStatus `json:"data"`
+}
+
+// McpClientMetadataDocument is agent-service's OAuth client metadata document
+// (draft-ietf-oauth-client-id-metadata-document): the client an authorization
+// server sees when agent-service presents the document's own URL as client_id.
+// It is a public client: PKCE, no secret.
+type McpClientMetadataDocument struct {
+	ClientId                string   `json:"client_id"`
+	ClientName              string   `json:"client_name"`
+	RedirectUris            []string `json:"redirect_uris"`
+	GrantTypes              []string `json:"grant_types"`
+	ResponseTypes           []string `json:"response_types"`
+	TokenEndpointAuthMethod string   `json:"token_endpoint_auth_method"`
 }

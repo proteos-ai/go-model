@@ -18,8 +18,12 @@ type Module struct {
 	// redeploy, deactivate or delete a platform-managed module.
 	ManagedBy     common.ManagedBy `json:"managed_by" sortable:""`
 	StatusDetails string           `json:"status_details" sortable:""`
-	CreatedAt     time.Time        `json:"created_at" sortable:""`
-	CreatedBy     common.UserRef   `json:"created_by" sortable:""`
-	UpdatedAt     time.Time        `json:"updated_at" sortable:""`
-	UpdatedBy     common.UserRef   `json:"updated_by" sortable:""`
+	// Listing and Release name the registry release installed in this org
+	// (`proteos/tasks`, `0.3.1`); empty for a module deployed from a folder.
+	Listing   string         `json:"listing" sortable:""`
+	Release   string         `json:"release" sortable:""`
+	CreatedAt time.Time      `json:"created_at" sortable:""`
+	CreatedBy common.UserRef `json:"created_by" sortable:""`
+	UpdatedAt time.Time      `json:"updated_at" sortable:""`
+	UpdatedBy common.UserRef `json:"updated_by" sortable:""`
 }

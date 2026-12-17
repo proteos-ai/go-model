@@ -13,10 +13,13 @@ import (
 // our agents call), distinct from mcp-service (the servers Proteos exposes).
 // Keyed by (org_id, key).
 type McpServer struct {
-	OrgId      string         `json:"org_id"`
-	Key        string         `json:"key" sortable:""`
-	Name       string         `json:"name" sortable:""`
-	ModuleSlug string         `json:"module_slug" sortable:""`
+	OrgId      string `json:"org_id"`
+	Key        string `json:"key" sortable:""`
+	Name       string `json:"name" sortable:""`
+	ModuleSlug string `json:"module_slug" sortable:""`
+	// CatalogKey is the catalog entry the server was installed from; empty for
+	// a server registered by hand or by a module.
+	CatalogKey string         `json:"catalog_key,omitempty"`
 	Url        string         `json:"url"`
 	Auth       McpServerAuth  `json:"auth"`
 	CreatedAt  time.Time      `json:"created_at" sortable:""`
@@ -25,24 +28,38 @@ type McpServer struct {
 	UpdatedBy  common.UserRef `json:"updated_by"`
 }
 
-// McpServerAuth is the auth config for reaching an MCP server. Token is REDACTED
-// on every API read (masked to "********" when set, empty when unset) — the real
-// value never leaves agent-service. For type=oauth the bearer is not stored here at
-// all — access/refresh tokens live in the adapter's Redis store; only the durable
-// client identity + discovered endpoints persist (in OAuth). (header variant deferred.)
+// McpServerAuth is the auth config for reaching an MCP server. Token and every
+// value of Headers are REDACTED on every API read (masked to "********" when
+// set, empty when unset) — the real values never leave agent-service, and they
+// are stored encrypted. For type=oauth the bearer is not stored here at all —
+// access/refresh tokens live in agent-service's encrypted connection store; only
+// the durable client identity + discovered endpoints persist (in OAuth).
+// Type=header is for a vendor that takes its API key in a header of its own
+// (x-api-key) or in several: Headers are sent on every request. A durable agent
+// cannot carry them (its provider takes only a bearer or an OAuth token), so
+// only embedded and sandbox agents can use a header server.
 //
 // IsSecret is RESERVED and currently inert: nothing reads it, and it does not affect
 // redaction (which is unconditional). It is kept for the planned "token is a
 // metadata-service variable reference, resolved server-side" variant.
 type McpServerAuth struct {
-	Type     string          `json:"type"`            // none | bearer | oauth
-	IsSecret bool            `json:"is_secret"`       // reserved; inert (see type doc)
-	Token    string          `json:"token,omitempty"` // bearer token (type==bearer); redacted on read
-	OAuth    *McpServerOAuth `json:"oauth,omitempty"` // durable oauth client config (type==oauth)
+	Type     string            `json:"type"`              // none | bearer | oauth | header
+	IsSecret bool              `json:"is_secret"`         // reserved; inert (see type doc)
+	Token    string            `json:"token,omitempty"`   // bearer token (type==bearer); redacted on read
+	OAuth    *McpServerOAuth   `json:"oauth,omitempty"`   // durable oauth client config (type==oauth)
+	Headers  map[string]string `json:"headers,omitempty"` // header name → secret value (type==header); values redacted on read
 }
 
+// McpServerAuth.Type values.
+const (
+	McpAuthNone   = "none"
+	McpAuthBearer = "bearer"
+	McpAuthOAuth  = "oauth"
+	McpAuthHeader = "header"
+)
+
 // McpServerOAuth is the durable OAuth client configuration for an MCP server.
-// Tokens are NOT stored here (they live in the adapter's Redis store); only the
+// Tokens are NOT stored here (they live in the encrypted connection store); only the
 // client identity + the discovery hints needed to refresh and re-authorize.
 // ClientSecret is REDACTED on every API read, like McpServerAuth.Token.
 // Either DCR fills ClientId/ClientSecret on first connect (RegistrationMode="dcr"),
@@ -84,8 +101,7 @@ type McpConnectionState string
 const (
 	McpConnectionDisconnected McpConnectionState = "disconnected" // no stored token
 	McpConnectionConnected    McpConnectionState = "connected"    // token present (refreshable)
-	McpConnectionExpired      McpConnectionState = "expired"      // access expired, no usable refresh token
-	McpConnectionError        McpConnectionState = "error"        // last refresh / connect failed
+	McpConnectionExpired      McpConnectionState = "expired"      // only a reconnect helps: grant revoked, or access expired with no refresh token
 )
 
 // McpConnectionStatus reports an MCP server's connection state. State is derived
@@ -95,4 +111,7 @@ type McpConnectionStatus struct {
 	State           McpConnectionState `json:"state"`
 	LastConnectedAt *time.Time         `json:"last_connected_at,omitempty"`
 	Error           string             `json:"error,omitempty"`
+	// RedirectUri is the callback URL of the OAuth connect flow (oauth servers
+	// only): what a customer registers on their own OAuth app at the vendor.
+	RedirectUri string `json:"redirect_uri,omitempty"`
 }

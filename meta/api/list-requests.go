@@ -17,8 +17,12 @@ type CreateListRequest struct {
 	SuggestionsMode metamodel.SuggestionsMode `json:"suggestions_mode,omitempty"`
 	// SuggestionsSourceTypes: see metamodel.List. Empty shows every draft.
 	SuggestionsSourceTypes []datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
-	Sorting                []metamodel.SortConfig            `json:"sorting"`
-	Filters                []common.FilterGroup              `json:"filters"`
+	// Layout and Board: see metamodel.List. An upsert of an existing list
+	// that leaves one out keeps the stored value.
+	Layout  metamodel.ListLayout   `json:"layout,omitempty"`
+	Board   *metamodel.ListBoard   `json:"board,omitempty"`
+	Sorting []metamodel.SortConfig `json:"sorting"`
+	Filters []common.FilterGroup   `json:"filters"`
 }
 
 type UpdateListRequest struct {
@@ -30,8 +34,11 @@ type UpdateListRequest struct {
 	SuggestionsMode *metamodel.SuggestionsMode `json:"suggestions_mode,omitempty"`
 	// SuggestionsSourceTypes: absent leaves them alone, [] clears them.
 	SuggestionsSourceTypes *[]datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
-	Sorting                *[]metamodel.SortConfig            `json:"sorting,omitempty"`
-	Filters                *[]common.FilterGroup              `json:"filters,omitempty"`
+	Layout                 *metamodel.ListLayout              `json:"layout,omitempty"`
+	// Board: absent leaves it alone. It is kept while the layout is table.
+	Board   *metamodel.ListBoard    `json:"board,omitempty"`
+	Sorting *[]metamodel.SortConfig `json:"sorting,omitempty"`
+	Filters *[]common.FilterGroup   `json:"filters,omitempty"`
 }
 
 type GetManyListsQuery struct {

@@ -89,6 +89,109 @@ func (SuggestionsMode) Enum() []interface{} {
 	return out
 }
 
+// ListLayout is how a list presents its records:
+//
+//   - table (default): one row per record, one column per list column.
+//   - board:           one card per record, in columns that are the values of
+//     one enum attribute (see ListBoard). Dragging a card to another column
+//     writes that attribute.
+//
+// The list's columns, sorting and filters mean the same in both: columns are
+// the table's columns and the card's rows, sorting orders rows and the cards
+// inside a board column.
+type ListLayout string
+
+const (
+	ListLayoutTable ListLayout = "table"
+	ListLayoutBoard ListLayout = "board"
+)
+
+// SupportedListLayouts is the accepted set; empty normalizes to table.
+var SupportedListLayouts = []ListLayout{
+	ListLayoutTable,
+	ListLayoutBoard,
+}
+
+// Normalized returns the layout with the empty value defaulting to table, so
+// lists persisted before the field existed stay tables.
+func (layout ListLayout) Normalized() ListLayout {
+	if layout == "" {
+		return ListLayoutTable
+	}
+	return layout
+}
+
+func (ListLayout) Enum() []interface{} {
+	out := make([]interface{}, len(SupportedListLayouts))
+	for i, layout := range SupportedListLayouts {
+		out[i] = layout
+	}
+	return out
+}
+
+// ListBoard configures the board layout. It is kept while the list is shown
+// as a table, so switching back to the board restores its grouping.
+type ListBoard struct {
+	// GroupBy names the attribute whose values are the board's columns: a
+	// top-level, single-value enum attribute of the list's entity. The columns
+	// follow the enum's own value order.
+	GroupBy string `json:"group_by"`
+	// HiddenGroups are values of the GroupBy enum whose columns are not shown.
+	HiddenGroups []string `json:"hidden_groups,omitempty"`
+	// Time puts a date of the record at the top right of every card, as its
+	// distance from now, and says when that date is old enough to warn.
+	Time *ListBoardTime `json:"time,omitempty"`
+	// Value puts a number of the record at the bottom right of every card;
+	// every column shows its sum.
+	Value *ListBoardValue `json:"value,omitempty"`
+	// Card replaces what a card shows with a component. Nil: the default
+	// layout, the list's columns as the card's rows.
+	Card *ListBoardCard `json:"card,omitempty"`
+}
+
+// ListBoardCard names the component a board renders inside every card, in
+// place of the default layout. The card itself stays the board's: its box,
+// dragging, opening the record and the move menu. The component runs in the
+// app's own document (ComponentRuntimeEmbedded), a frame per card being far
+// too heavy, so it must be one the org or the platform manages; where it
+// cannot be shown the card falls back to the default layout.
+type ListBoardCard struct {
+	// ComponentSlug names the component. It need not exist yet: a module
+	// deploys its lists before its components.
+	ComponentSlug string `json:"component_slug"`
+	// Props are handed to the component. String values are Liquid templates
+	// rendered against the card's record ({{ record.name }}), like the props
+	// of a component on a page.
+	Props map[string]any `json:"props,omitempty"`
+}
+
+// MaxListBoardWarnAfterDays bounds a board's warning limits: ten years.
+const MaxListBoardWarnAfterDays = 3650
+
+// ListBoardTime is the date a board's cards show and the limits past which
+// it warns. A card warns when its date is MORE than its column's limit in
+// days in the past; a date ahead never warns.
+type ListBoardTime struct {
+	// Attribute names a top-level datetime attribute of the list's entity
+	// with format date-time or date. The platform's created_at and updated_at
+	// qualify.
+	Attribute string `json:"attribute"`
+	// WarnAfterDays is the limit of every column that names none of its own.
+	// Nil: such a column never warns.
+	WarnAfterDays *int `json:"warn_after_days,omitempty"`
+	// WarnAfterDaysByGroup gives columns their own limit, keyed by the value
+	// of the GroupBy enum. An entry replaces WarnAfterDays for that column; a
+	// nil entry (JSON null) is a column that never warns.
+	WarnAfterDaysByGroup map[string]*int `json:"warn_after_days_by_group,omitempty"`
+}
+
+// ListBoardValue is the number a board's cards show and its columns sum.
+type ListBoardValue struct {
+	// Attribute names a top-level currency, number or integer attribute of
+	// the list's entity.
+	Attribute string `json:"attribute"`
+}
+
 type List struct {
 	Slug       string   `json:"slug"`
 	OrgId      string   `json:"org_id" sortable:""`
@@ -113,12 +216,17 @@ type List struct {
 	// SuggestionsSourceTypes keeps the overlay to drafts of these source
 	// types (not_set: drafts without one). Empty shows every draft.
 	SuggestionsSourceTypes []datamodel.RecordDraftSourceType `json:"suggestions_source_types,omitempty"`
-	Sorting                []SortConfig                      `json:"sorting"`
-	Filters                []common.FilterGroup              `json:"filters"`
-	CreatedAt              time.Time                         `json:"created_at"`
-	UpdatedAt              time.Time                         `json:"updated_at"`
-	CreatedBy              common.UserRef                    `json:"created_by"`
-	UpdatedBy              common.UserRef                    `json:"updated_by"`
+	// Layout decides whether the list opens as a table or a board. Empty
+	// normalizes to ListLayoutTable.
+	Layout ListLayout `json:"layout,omitempty"`
+	// Board configures the board layout; required while Layout is board.
+	Board     *ListBoard           `json:"board,omitempty"`
+	Sorting   []SortConfig         `json:"sorting"`
+	Filters   []common.FilterGroup `json:"filters"`
+	CreatedAt time.Time            `json:"created_at"`
+	UpdatedAt time.Time            `json:"updated_at"`
+	CreatedBy common.UserRef       `json:"created_by"`
+	UpdatedBy common.UserRef       `json:"updated_by"`
 }
 
 type Column struct {

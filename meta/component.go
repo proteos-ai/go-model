@@ -5,6 +5,31 @@ import (
 	"time"
 )
 
+// ComponentRuntime says where a component's code runs in the web app.
+type ComponentRuntime string
+
+const (
+	// ComponentRuntimeEmbedded runs the component inside the app's own page,
+	// as part of its React tree: no frame to boot, and the page's pointer and
+	// keyboard events reach it.
+	ComponentRuntimeEmbedded ComponentRuntime = "embedded"
+	// ComponentRuntimeSandboxed runs the component in its own frame.
+	ComponentRuntimeSandboxed ComponentRuntime = "sandboxed"
+)
+
+// ComponentRuntimeOf is the fastest runtime a component may use, by who
+// manages its module: embedded for code the org or the platform shipped,
+// sandboxed for everything else. Pass the zero ManagedBy for a component
+// whose module was not found; it is sandboxed.
+//
+// Pure.
+func ComponentRuntimeOf(moduleManagedBy common.ManagedBy) ComponentRuntime {
+	if moduleManagedBy.MayRunEmbedded() {
+		return ComponentRuntimeEmbedded
+	}
+	return ComponentRuntimeSandboxed
+}
+
 type Component struct {
 	Slug        string `json:"slug" sortable:""`
 	OrgId       string `json:"org_id" sortable:""`
@@ -41,9 +66,14 @@ type Component struct {
 	// `reserved_height` of its own and no earlier visit is remembered: what
 	// the author knows the loading state and typical content need. Declared
 	// in the component's manifest.json; 0 = undeclared (the host default).
-	ReservedHeight int            `json:"reserved_height,omitempty"`
-	CreatedAt      time.Time      `json:"created_at" sortable:""`
-	CreatedBy      common.UserRef `json:"created_by" sortable:""`
-	UpdatedAt      time.Time      `json:"updated_at" sortable:""`
-	UpdatedBy      common.UserRef `json:"updated_by" sortable:""`
+	ReservedHeight int `json:"reserved_height,omitempty"`
+	// Runtime is where the component may run (see ComponentRuntimeOf). It is
+	// not a column: the component service works it out on every read from the
+	// module's managed_by, so restamping a module moves its components at
+	// once. Empty on a value that did not come through the service.
+	Runtime   ComponentRuntime `json:"runtime,omitempty" bun:"-"`
+	CreatedAt time.Time        `json:"created_at" sortable:""`
+	CreatedBy common.UserRef   `json:"created_by" sortable:""`
+	UpdatedAt time.Time        `json:"updated_at" sortable:""`
+	UpdatedBy common.UserRef   `json:"updated_by" sortable:""`
 }

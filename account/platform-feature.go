@@ -62,6 +62,7 @@ var PlatformFeatures = []string{
 	"config_roles",
 	"config_profiles",
 	"config_teams",
+	"config_modules",
 	"config_usage",
 	"config_events",
 	"config_discovery",
