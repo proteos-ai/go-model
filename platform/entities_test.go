@@ -4,8 +4,8 @@ import "testing"
 
 func TestEntities_CanonicalSet(t *testing.T) {
 	entities := Entities()
-	if len(entities) != 82 {
-		t.Fatalf("expected 82 platform entities, got %d", len(entities))
+	if len(entities) != 83 {
+		t.Fatalf("expected 83 platform entities, got %d", len(entities))
 	}
 	seen := make(map[string]bool, len(entities))
 	for _, entity := range entities {
@@ -28,7 +28,7 @@ func TestSlugs_MatchEntities(t *testing.T) {
 		"teams", "team-members",
 		"profiles", "user-profile-assignments",
 		"entities", "pages", "menu-configurations", "apps", "app-configurations", "components", "lists",
-		"list-views", "design-references", "modules", "variables", "deployments", "record-drafts", "queries", "files",
+		"list-views", "design-references", "custom-domains", "modules", "variables", "deployments", "record-drafts", "queries", "files",
 		"hooks", "actions",
 		"workflows", "workflow-executions",
 		"knowledge-nodes", "knowledge-links", "knowledge-labels", "knowledge-spaces",

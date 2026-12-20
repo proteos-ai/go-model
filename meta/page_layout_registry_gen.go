@@ -13,6 +13,7 @@ var BuiltInControls = []string{
 	"date-picker",
 	"datetime-picker",
 	"email",
+	"entity-multi-picker",
 	"entity-picker",
 	"file",
 	"file-viewer",
@@ -93,9 +94,10 @@ var ControlsByDatetimeFormat = map[string]ControlBucket{
 // ControlsByArrayItemsType maps the item Attribute's type to the array
 // bucket the renderer should use for that array-of-X combination.
 var ControlsByArrayItemsType = map[string]ControlBucket{
-	"enum":   {Primary: stringPtr("multi-select"), Compatible: []string{"multi-select"}},
-	"string": {Primary: stringPtr("tag-input"), Compatible: []string{"tag-input"}},
-	"user":   {Primary: stringPtr("user-multi-picker"), Compatible: []string{"user-multi-picker"}},
+	"enum":     {Primary: stringPtr("multi-select"), Compatible: []string{"multi-select"}},
+	"relation": {Primary: stringPtr("entity-multi-picker"), Compatible: []string{"entity-multi-picker"}},
+	"string":   {Primary: stringPtr("tag-input"), Compatible: []string{"tag-input"}},
+	"user":     {Primary: stringPtr("user-multi-picker"), Compatible: []string{"user-multi-picker"}},
 }
 
 func stringPtr(s string) *string { return &s }

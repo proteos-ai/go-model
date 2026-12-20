@@ -936,6 +936,29 @@ type PageStyle struct {
 	// Header picks the record toolbar's shape (record pages only). Unset =
 	// PageHeaderFull.
 	Header *PageHeader `json:"header,omitempty"`
+	// OpensIn is how the page opens by default when someone opens it in the
+	// app (record and platform pages only). Unset = whatever the opener does
+	// by default. A gesture (Cmd/Ctrl-click) or an explicit request from the
+	// opener still wins; a deep link always renders the full page.
+	OpensIn *PageOpensIn `json:"opens_in,omitempty"`
+}
+
+// PageOpensIn is where a page opens by default.
+type PageOpensIn string
+
+const (
+	// PageOpensInFullPage opens the page full page (the record panel stack,
+	// or the app's content area for a platform page).
+	PageOpensInFullPage PageOpensIn = "full_page"
+	// PageOpensInPeek opens the page in the right-hand peek panel.
+	PageOpensInPeek PageOpensIn = "peek"
+	// PageOpensInModal opens the page in a centered modal dialog.
+	PageOpensInModal PageOpensIn = "modal"
+)
+
+// IsValid reports whether the value is a known open target.
+func (opensIn PageOpensIn) IsValid() bool {
+	return opensIn == PageOpensInFullPage || opensIn == PageOpensInPeek || opensIn == PageOpensInModal
 }
 
 // PageHeader is the record toolbar's shape.

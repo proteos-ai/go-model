@@ -51,6 +51,8 @@ var platformEntities = []PlatformEntity{
 	{Slug: "lists", Name: "Lists"},
 	{Slug: "list-views", Name: "List Views"},
 	{Slug: "design-references", Name: "Design References"},
+	// A customer hostname bound to the org's public pages (+ its certificate).
+	{Slug: "custom-domains", Name: "Custom Domains"},
 	// System (metadata-service)
 	{Slug: "modules", Name: "Modules"},
 	{Slug: "variables", Name: "Variables"},

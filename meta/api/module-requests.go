@@ -20,6 +20,14 @@ type DeployModuleRequest struct {
 	// previous install's: the row always says what was deployed last.
 	Listing string `json:"listing" form:"listing"`
 	Release string `json:"release" form:"release"`
+	// The Source fields say which Git commit the folder was deployed from
+	// (see metamodel.Module and metamodel.ValidateModuleSource); all empty
+	// for a folder that is not in Git. Like the release, every deploy writes
+	// them, so a deploy that sends none clears a previous deploy's.
+	SourceRemote  string `json:"source_remote" form:"source_remote"`
+	SourceCommit  string `json:"source_commit" form:"source_commit"`
+	SourcePath    string `json:"source_path" form:"source_path"`
+	SourceIsDirty bool   `json:"source_is_dirty" form:"source_is_dirty"`
 }
 
 type UpdateModuleRequest struct {

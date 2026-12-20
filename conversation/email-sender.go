@@ -30,6 +30,10 @@ type EmailSender struct {
 	// PlatformUser is the colleague this sender belongs to; nil for a shared
 	// mailbox.
 	PlatformUser *common.UserRef `json:"platform_user,omitempty"`
+	// PlatformUserIdentity is COMPUTED on read: PlatformUser's name from the
+	// account directory. Nil for a shared mailbox and when the directory
+	// cannot be read or holds no name.
+	PlatformUserIdentity *UserIdentity `json:"platform_user_identity,omitempty"`
 	// IsDefault marks the connection's fallback sender — used when neither the
 	// conversation nor the acting user pins one.
 	IsDefault bool `json:"is_default"`

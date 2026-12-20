@@ -25,6 +25,11 @@ type Connection struct {
 	// the `user` attribute) rather than a bare id string.
 	Scope ConnectionScope `json:"scope"`
 	Owner *common.UserRef `json:"owner,omitempty"`
+	// OwnerIdentity is COMPUTED on read: the owner's name from the account
+	// directory, so a sequence can sign as the person rather than with the
+	// connection's Name ("Fred's Outlook"). Nil for an org-wide connection and
+	// when the directory cannot be read or holds no name.
+	OwnerIdentity *UserIdentity `json:"owner_identity,omitempty"`
 	// ExternalAccountId is the integration-side tenant identity (Slack team_id,
 	// the connected Gmail address, …). UNIQUE per connector_key where non-empty —
 	// inbound webhooks recover the org + connection from it.

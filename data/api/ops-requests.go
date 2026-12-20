@@ -24,6 +24,12 @@ type DeleteTenantResponse struct {
 	Message string `json:"message"`
 }
 
+// GetTenantResponse says whether an org has its data schema.
+type GetTenantResponse struct {
+	OrgId         string `json:"org_id"`
+	IsProvisioned bool   `json:"is_provisioned"`
+}
+
 // === Table Operations ===
 
 // CreateTableRequest represents the request to create a new table for an entity.
