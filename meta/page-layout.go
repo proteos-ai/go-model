@@ -470,11 +470,34 @@ func (t *LayoutTab) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// TabsVariant selects the tab strip's chrome.
+type TabsVariant string
+
+const (
+	// TabsVariantUnderline is a hairline under the strip with an accent
+	// indicator under the selected tab. The default.
+	TabsVariantUnderline TabsVariant = "underline"
+	// TabsVariantFilled has no hairline; the selected tab is a filled chip.
+	// For tabs inside a card or a dialog.
+	TabsVariantFilled TabsVariant = "filled"
+)
+
+var TabsVariants = []TabsVariant{
+	TabsVariantUnderline, TabsVariantFilled,
+}
+
+func (variant *TabsVariant) UnmarshalJSON(b []byte) error {
+	return unmarshalEnum(b, variant, func(v TabsVariant) bool {
+		return slices.Contains(TabsVariants, v)
+	}, "tabsVariant")
+}
+
 type TabsElement struct {
 	Type LayoutElementType `json:"type"`
 	CommonProps
 	Tabs         []LayoutTab `json:"tabs"`
 	DefaultTabID string      `json:"default_tab_id,omitempty"`
+	Variant      TabsVariant `json:"variant,omitempty"`
 }
 
 func (TabsElement) isLayoutElement()              {}

@@ -209,6 +209,49 @@ func TestCardElement_RoundTrip(t *testing.T) {
 	}
 }
 
+func TestTabsElement_VariantRoundTrip(t *testing.T) {
+	tabs := `"tabs":[{"id":"overview","label":"Overview","content":{"type":"column","children":[]}}]`
+
+	var layout PageLayout
+	src := `{"version":1,"main":{"type":"tabs","variant":"filled",` + tabs + `}}`
+	if err := json.Unmarshal([]byte(src), &layout); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	element, ok := layout.Main.(*TabsElement)
+	if !ok {
+		t.Fatalf("main: want *TabsElement, got %T", layout.Main)
+	}
+	if element.Variant != TabsVariantFilled {
+		t.Errorf("variant: want %q, got %q", TabsVariantFilled, element.Variant)
+	}
+	out, err := json.Marshal(&layout)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if !strings.Contains(string(out), `"variant":"filled"`) {
+		t.Errorf("variant: want kept on the wire, got %s", string(out))
+	}
+
+	// Unset stays unset: a stored layout does not grow the key on save.
+	var plain PageLayout
+	if err := json.Unmarshal([]byte(`{"version":1,"main":{"type":"tabs",`+tabs+`}}`), &plain); err != nil {
+		t.Fatalf("unmarshal without variant: %v", err)
+	}
+	out, err = json.Marshal(&plain)
+	if err != nil {
+		t.Fatalf("marshal without variant: %v", err)
+	}
+	if strings.Contains(string(out), "variant") {
+		t.Errorf("variant: want omitted, got %s", string(out))
+	}
+
+	var bad PageLayout
+	err = json.Unmarshal([]byte(`{"version":1,"main":{"type":"tabs","variant":"pill",`+tabs+`}}`), &bad)
+	if err == nil || !strings.Contains(err.Error(), "tabsVariant") {
+		t.Errorf("unknown variant: want a tabsVariant error, got %v", err)
+	}
+}
+
 func TestCardElement_OmitsUnsetOptionals(t *testing.T) {
 	src := `{"version":1,"main":{"type":"card","content":{"type":"column","children":[]}}}`
 	var layout PageLayout
