@@ -558,18 +558,40 @@ func (StepperElement) LayoutType() LayoutElementType { return LayoutElementTypeS
 
 // ────────────────────────────────────────────────────────── Field ──
 
+// FieldLabelPosition says where a field's label sits.
+type FieldLabelPosition string
+
+const (
+	// FieldLabelPositionTop stacks the label over the value. The default.
+	FieldLabelPositionTop FieldLabelPosition = "top"
+	// FieldLabelPositionSide puts the label to the left of the value in one
+	// compact row. For property lists and side panels.
+	FieldLabelPositionSide FieldLabelPosition = "side"
+)
+
+var FieldLabelPositions = []FieldLabelPosition{
+	FieldLabelPositionTop, FieldLabelPositionSide,
+}
+
+func (position *FieldLabelPosition) UnmarshalJSON(b []byte) error {
+	return unmarshalEnum(b, position, func(v FieldLabelPosition) bool {
+		return slices.Contains(FieldLabelPositions, v)
+	}, "fieldLabelPosition")
+}
+
 type FieldElement struct {
 	Type LayoutElementType `json:"type"`
 	CommonProps
-	Attribute    string         `json:"attribute"`
-	Label        *string        `json:"label,omitempty"` // null hides the label; absent uses default
-	Description  string         `json:"description,omitempty"`
-	Placeholder  string         `json:"placeholder,omitempty"`
-	IsReadOnly   *bool          `json:"is_read_only,omitempty"`
-	IsRequired   *bool          `json:"is_required,omitempty"`
-	EmptyDisplay string         `json:"empty_display,omitempty"`
-	Control      string         `json:"control,omitempty"`
-	ControlProps map[string]any `json:"control_props,omitempty"`
+	Attribute     string             `json:"attribute"`
+	Label         *string            `json:"label,omitempty"` // null hides the label; absent uses default
+	LabelPosition FieldLabelPosition `json:"label_position,omitempty"`
+	Description   string             `json:"description,omitempty"`
+	Placeholder   string             `json:"placeholder,omitempty"`
+	IsReadOnly    *bool              `json:"is_read_only,omitempty"`
+	IsRequired    *bool              `json:"is_required,omitempty"`
+	EmptyDisplay  string             `json:"empty_display,omitempty"`
+	Control       string             `json:"control,omitempty"`
+	ControlProps  map[string]any     `json:"control_props,omitempty"`
 }
 
 func (FieldElement) isLayoutElement()              {}

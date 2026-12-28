@@ -31,6 +31,13 @@ type GetManyOrganizationsQuery struct {
 	common.Sorting
 }
 
+// DeleteOrganizationQuery is what a delete may ask for. SkipWait deletes a
+// production org's data at once instead of after its wait, and ends the wait
+// of one that is already waiting; platform admins only.
+type DeleteOrganizationQuery struct {
+	SkipWait bool `json:"skip_wait"`
+}
+
 type GetManyOrganizationsResponse struct {
 	Meta common.ResponseMeta         `json:"meta"`
 	Data []accountmodel.Organization `json:"data"`

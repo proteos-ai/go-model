@@ -67,6 +67,7 @@ var PlatformFeatures = []string{
 	"config_teams",
 	"config_modules",
 	"config_usage",
+	"config_billing",
 	"config_events",
 	"config_discovery",
 }

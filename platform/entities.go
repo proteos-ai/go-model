@@ -207,9 +207,19 @@ var platformEntities = []PlatformEntity{
 	// whoever reads usage reads all of the org's usage, every actor.
 	{Slug: EntitySlugUsageRecords, Name: "Usage Records"},
 	// Usage limits: the org's limits per meter and period, as stacking
-	// contributions (base from code, manual, later modules and credit packs).
+	// contributions (base from code, manual, later modules).
 	// Org-level; org roles read, only platform admins write.
 	{Slug: EntitySlugUsageLimits, Name: "Usage Limits"},
+	// Billing (billing-service). The billing account is the org's billing
+	// identity: company, address, VAT ID and its customer at the payment
+	// provider. Payment methods are the cards saved on it. Org-level: whoever
+	// reads billing reads the whole org's billing.
+	{Slug: EntitySlugBillingAccounts, Name: "Billing Accounts"},
+	{Slug: EntitySlugPaymentMethods, Name: "Payment Methods"},
+	// Invoices are what an org owes, with their payments. Credit grants are
+	// the credits an org holds, with their ledger and balance.
+	{Slug: EntitySlugInvoices, Name: "Invoices"},
+	{Slug: EntitySlugCreditGrants, Name: "Credit Grants"},
 }
 
 // dialer-service's slugs, named because its route gates and its repositories'
@@ -359,3 +369,11 @@ const EntitySlugUsageRecords = "usage-records"
 
 // usage-service's usage-limits slug, named because its read gate keys off it.
 const EntitySlugUsageLimits = "usage-limits"
+
+// billing-service's slugs, named because its route gates key off them.
+const (
+	EntitySlugBillingAccounts = "billing-accounts"
+	EntitySlugPaymentMethods  = "payment-methods"
+	EntitySlugInvoices        = "invoices"
+	EntitySlugCreditGrants    = "credit-grants"
+)

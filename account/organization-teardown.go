@@ -8,6 +8,13 @@ type OrganizationTeardownStage string
 const (
 	// Closing: the org is being closed to its members and API keys.
 	OrganizationTeardownStageClosing OrganizationTeardownStage = "closing"
+	// Waiting: the org is closed and its data is untouched. A production org
+	// waits this way before its data goes, and can be reopened until then.
+	OrganizationTeardownStageWaiting OrganizationTeardownStage = "waiting"
+	// Reopening: the org's members are being given their access back.
+	OrganizationTeardownStageReopening OrganizationTeardownStage = "reopening"
+	// Reopened: the org is in use again, and this teardown is over.
+	OrganizationTeardownStageReopened OrganizationTeardownStage = "reopened"
 	// Purging: the services are deleting the org's data.
 	OrganizationTeardownStagePurging OrganizationTeardownStage = "purging"
 	// Removing: account-service is deleting its own rows and the org.
@@ -44,6 +51,9 @@ type OrganizationTeardown struct {
 	Services  []OrganizationTeardownService `json:"services"`
 	StartedAt time.Time                     `json:"started_at"`
 	ClosedAt  *time.Time                    `json:"closed_at,omitempty"`
+	// PurgeAt is when the wait of a closed org is over and its data goes, or
+	// went. Unset for a teardown that does not wait.
+	PurgeAt *time.Time `json:"purge_at,omitempty"`
 	// SecondPurgeAt is when the services are asked to delete the org's data
 	// once more, for what reached them after the teardown: usage is published
 	// up to 30 seconds after it was counted, and a token issued before the

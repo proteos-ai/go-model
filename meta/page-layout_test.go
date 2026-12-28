@@ -252,6 +252,47 @@ func TestTabsElement_VariantRoundTrip(t *testing.T) {
 	}
 }
 
+func TestFieldElement_LabelPositionRoundTrip(t *testing.T) {
+	var layout PageLayout
+	src := `{"version":1,"main":{"type":"field","attribute":"stage","label_position":"side"}}`
+	if err := json.Unmarshal([]byte(src), &layout); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	element, ok := layout.Main.(*FieldElement)
+	if !ok {
+		t.Fatalf("main: want *FieldElement, got %T", layout.Main)
+	}
+	if element.LabelPosition != FieldLabelPositionSide {
+		t.Errorf("label_position: want %q, got %q", FieldLabelPositionSide, element.LabelPosition)
+	}
+	out, err := json.Marshal(&layout)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if !strings.Contains(string(out), `"label_position":"side"`) {
+		t.Errorf("label_position: want kept on the wire, got %s", string(out))
+	}
+
+	// Unset stays unset: a stored layout does not grow the key on save.
+	var plain PageLayout
+	if err := json.Unmarshal([]byte(`{"version":1,"main":{"type":"field","attribute":"stage"}}`), &plain); err != nil {
+		t.Fatalf("unmarshal without label_position: %v", err)
+	}
+	out, err = json.Marshal(&plain)
+	if err != nil {
+		t.Fatalf("marshal without label_position: %v", err)
+	}
+	if strings.Contains(string(out), "label_position") {
+		t.Errorf("label_position: want omitted, got %s", string(out))
+	}
+
+	var bad PageLayout
+	err = json.Unmarshal([]byte(`{"version":1,"main":{"type":"field","attribute":"stage","label_position":"left"}}`), &bad)
+	if err == nil || !strings.Contains(err.Error(), "fieldLabelPosition") {
+		t.Errorf("unknown label_position: want a fieldLabelPosition error, got %v", err)
+	}
+}
+
 func TestCardElement_OmitsUnsetOptionals(t *testing.T) {
 	src := `{"version":1,"main":{"type":"card","content":{"type":"column","children":[]}}}`
 	var layout PageLayout
