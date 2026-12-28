@@ -119,6 +119,10 @@ type AppConfiguration struct {
 	// AgentKeys restricts the agents offered inside this app. Empty = every
 	// org agent. Agent keys are agent-service references, unvalidated here.
 	AgentKeys []string `json:"agent_keys,omitempty"`
+	// AgentExtensionKeys lists the agent extensions (agent-service) whose
+	// in_app parts apply to the agents they name in a session opened in this
+	// app. Unvalidated here, like AgentKeys.
+	AgentExtensionKeys []string `json:"agent_extension_keys,omitempty"`
 	// RecordPages maps entity_slug → the record pages a record of that entity
 	// opens in from this app, per mode (view / create / edit). Each must be a
 	// record page over that entity. Modes absent fall back create → edit →

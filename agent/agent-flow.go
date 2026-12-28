@@ -123,6 +123,15 @@ type AgentFlowStep struct {
 	// Instructions is what the agent does or explains while the step is
 	// active: a Liquid template over variables, user and app.
 	Instructions string `json:"instructions"`
+	// Narrate is what the person is told on entering the step, before the
+	// agent has done anything: a Liquid template over variables, user and app.
+	// The surface shows it as the step's opening message and the voice says
+	// it; the agent is told it was said. A step with Narrate and no
+	// Instructions narrates itself: entering it starts no turn of the agent.
+	// "[n]" behind the words that name an element marks the n-th highlight of
+	// the step's pages: the surface shows it with those words. The marker is
+	// never said; the chat shows it as a quiet "(n)".
+	Narrate string `json:"narrate,omitempty"`
 	// Collects names the variables this step asks for. A step whose collected
 	// variables are all set already is skipped.
 	Collects []string `json:"collects"`
@@ -166,9 +175,10 @@ type AgentFlowStepPage struct {
 	Target AgentFlowPageTarget `json:"target"`
 	Open   AgentFlowPageOpen   `json:"open"`
 	Close  AgentFlowPageClose  `json:"close"`
-	// Highlights are the elements of the page the step points at, in order:
-	// the surface highlights the first once the page shows it, and the agent
-	// points at the others.
+	// Highlights are the elements of the page the step points at, in order.
+	// The surface shows those the step's Narrate marks, with the words about
+	// them; without a marker it highlights the first once the page shows it.
+	// The agent points at the others.
 	Highlights []AgentFlowStepHighlight `json:"highlights,omitempty"`
 }
 

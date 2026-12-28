@@ -24,9 +24,18 @@ type Session struct {
 	// this one its work (see the delegation tools) and is told when a turn of it
 	// ends. Nil for a session a person or a surface opened. A delegated session
 	// never delegates further.
-	ParentSessionId *string       `json:"parent_session_id"`
-	Title           string        `json:"title" sortable:""`
-	Status          SessionStatus `json:"status"`
+	ParentSessionId *string `json:"parent_session_id"`
+	// AppSlug is the app the person had open in the session's surface, as the
+	// surface last sent it; "" outside an app. An embedded session that does not
+	// delegate for another one may hand work to the agents that app's
+	// configuration lists (agent_keys), besides its agent's sub-agents.
+	AppSlug string `json:"app_slug"`
+	// Locale is the language and region the session is held in, as a BCP-47 tag
+	// ("de", "de-AT"): the one it was created with, else the agent's at that
+	// moment; "" when neither had one. Set at create and never changed.
+	Locale string        `json:"locale"`
+	Title  string        `json:"title" sortable:""`
+	Status SessionStatus `json:"status"`
 	// EndedAt / EndedBy record who ended the session and when. Both are set only
 	// while Status is ended: reopening the session (its next turn) clears them.
 	EndedAt *time.Time      `json:"ended_at"`

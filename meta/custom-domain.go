@@ -7,8 +7,9 @@ import (
 )
 
 // CustomDomain binds a customer-owned hostname (pages.customer.com) to an
-// org so the org's PUBLIC pages are served under it, with a certificate the
-// platform provisions once the customer has proved control of the hostname.
+// org so one of the org's sites (Site) is served under it, with a certificate
+// the platform provisions once the customer has proved control of the
+// hostname.
 //
 // The customer adds two DNS records (DnsRecords): a routing record pointing
 // the hostname at the platform's custom-domains frontend, and an ownership
@@ -24,10 +25,10 @@ import (
 type CustomDomain struct {
 	Hostname string `json:"hostname" sortable:""`
 	OrgId    string `json:"org_id" sortable:""`
-	// RootPageSlug is the public page served at the hostname's root path.
-	// Optional: a domain without one serves only /<slug> paths.
-	RootPageSlug string             `json:"root_page_slug,omitempty" sortable:""`
-	Status       CustomDomainStatus `json:"status" sortable:""`
+	// SiteSlug names the site (Site) the hostname serves. Optional: a domain
+	// without one serves nothing yet.
+	SiteSlug string             `json:"site_slug,omitempty" sortable:""`
+	Status   CustomDomainStatus `json:"status" sortable:""`
 	// DnsRecords are the records the customer must create, exactly as shown
 	// to them (the UI renders, never computes): one routing, one ownership.
 	DnsRecords []DnsRecord        `json:"dns_records"`

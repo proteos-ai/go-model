@@ -1,6 +1,10 @@
 package conversationapi
 
-import "time"
+import (
+	"time"
+
+	conversationmodel "go.proteos.ai/model/conversation"
+)
 
 // MintCallTokenRequest is the body of POST /conversations/v1/calls/token —
 // the softphone's browser-calling grant for ONE connection. The client
@@ -8,6 +12,42 @@ import "time"
 // request.
 type MintCallTokenRequest struct {
 	ConnectionId string `json:"connection_id" validate:"required"`
+}
+
+// PlaceCallRequest is the body of POST /conversations/v1/calls: an agent on the
+// phone runtime calls one person. The response is the call's conversation, which
+// exists before the phone rings.
+type PlaceCallRequest struct {
+	ConnectionId string `json:"connection_id" validate:"required"`
+	AgentKey     string `json:"agent_key" validate:"required"`
+	// ToNumber is the number to call, in E.164.
+	ToNumber string `json:"to_number" validate:"required,e164"`
+	// FromNumber is the connected number the call comes from; "" for the
+	// connection's first one.
+	FromNumber string `json:"from_number,omitempty" validate:"omitempty,e164"`
+	// Goal is why the agent calls and what it should achieve.
+	Goal string `json:"goal" validate:"required,max=2000"`
+	// Context is what the agent should know for that.
+	Context string `json:"context,omitempty" validate:"max=8000"`
+	// Locale is the locale of the call; "" for the agent's own.
+	Locale string `json:"locale,omitempty" validate:"max=35"`
+	// Purpose is what the person must not have opted out of (see
+	// SendMessageRequest.Purpose).
+	Purpose conversationmodel.Purpose `json:"purpose,omitempty" validate:"max=32"`
+	// TypeKey is the conversation type of the call, whose outcomes it can end with.
+	TypeKey string `json:"type_key,omitempty"`
+}
+
+// CallEligibilityRequest is the body of POST
+// /conversations/v1/calls/eligibility: may this number be phoned now from this
+// connection? The answer is a SendEligibility. Nothing is placed or recorded.
+type CallEligibilityRequest struct {
+	ConnectionId string `json:"connection_id" validate:"required"`
+	// ToNumber is the number that would be called, in E.164.
+	ToNumber string `json:"to_number" validate:"required,e164"`
+	// Purpose is what the person must not have opted out of (see
+	// SendMessageRequest.Purpose).
+	Purpose conversationmodel.Purpose `json:"purpose,omitempty" validate:"max=32"`
 }
 
 // PhoneNumberStatus says which system answers a provider phone number:
@@ -22,26 +62,32 @@ const (
 	PhoneNumberStatusInUse     PhoneNumberStatus = "in_use"
 )
 
-// RoutingTargetType discriminates a routing target: one platform user, or a
-// team (expanded to its direct members at ring time, so team edits apply to
-// the very next call).
+// RoutingTargetType discriminates a routing target: one platform user, a team
+// (expanded to its direct members at ring time, so team edits apply to the very
+// next call), or an agent on the phone runtime.
 type RoutingTargetType string
 
 const (
 	RoutingTargetUser RoutingTargetType = "user"
 	RoutingTargetTeam RoutingTargetType = "team"
+	// RoutingTargetAgent takes the call before anybody rings: the users and
+	// teams next to it ring only when the agent cannot be reached. A routing has
+	// at most one.
+	RoutingTargetAgent RoutingTargetType = "agent"
 )
 
 // RoutingTarget is one dispatch target. Id is a platform user id for
-// type=user and a team slug for type=team (teams are slug-keyed config).
+// type=user, a team slug for type=team (teams are slug-keyed config) and an
+// agent key for type=agent.
 type RoutingTarget struct {
 	Type RoutingTargetType `json:"type"`
 	Id   string            `json:"id"`
 }
 
 // PhoneNumberRouting is the user-level dispatch config of a connected number:
-// who a call rings. v1 rings every expanded target in parallel (first accept
-// wins; only registered softphones actually ring); the object shape leaves
+// who a call rings. v1 rings every user and team in parallel (first accept
+// wins; only registered softphones actually ring), after the agent if there is
+// one; the object shape leaves
 // room for later strategy/ordering options without a wire break. Empty
 // targets fall back to the connection-wide routing, then busy.
 type PhoneNumberRouting struct {
@@ -93,4 +139,42 @@ type CallTokenResponse struct {
 	// EU default); empty means the SDK default.
 	Edge      string    `json:"edge,omitempty"`
 	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// PlaceLineRequest is the body of POST /conversations/v1/calls/lines: ring one
+// number for a dialer session that dials in parallel. Nobody speaks on the
+// line by itself: once it is answered the phone provider asks the dialer's
+// webhooks, which name the call by CallId, what the person gets to hear. No
+// conversation is made here; the dialer opens one when a person is put through.
+type PlaceLineRequest struct {
+	ConnectionId string `json:"connection_id" validate:"required"`
+	// CallId is the dialer's id of the call. It rides on the provider's
+	// callbacks to the dialer.
+	CallId string `json:"call_id" validate:"required,uuid"`
+	// ToNumber is the number to ring, in E.164.
+	ToNumber string `json:"to_number" validate:"required,e164"`
+	// FromNumber is the connected number the call comes from; "" for the
+	// connection's first one.
+	FromNumber string `json:"from_number,omitempty" validate:"omitempty,e164"`
+	// RingSeconds is how long the line rings before it counts as not answered.
+	RingSeconds int `json:"ring_seconds" validate:"min=15,max=120"`
+	// Purpose is what the person must not have opted out of.
+	Purpose conversationmodel.Purpose `json:"purpose,omitempty" validate:"max=32"`
+	// MachineDetection is who tells a person from an answering machine on
+	// the line. "" = the provider, as before the dialer could choose.
+	MachineDetection conversationmodel.MachineDetection `json:"machine_detection,omitempty" validate:"omitempty,oneof=off provider model"`
+}
+
+// PlaceLineResponse names the line at the phone provider.
+type PlaceLineResponse struct {
+	ExternalCallId string `json:"external_call_id"`
+	// FromNumber is the number the line was placed from.
+	FromNumber string `json:"from_number"`
+}
+
+// EndLineRequest is the body of POST /conversations/v1/calls/lines/end: hang
+// up a line, ringing or answered.
+type EndLineRequest struct {
+	ConnectionId   string `json:"connection_id" validate:"required"`
+	ExternalCallId string `json:"external_call_id" validate:"required,max=128"`
 }

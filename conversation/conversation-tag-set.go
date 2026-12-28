@@ -8,12 +8,13 @@ import (
 
 // ConversationTagSet describes WHERE and WHEN a group of tag definitions is
 // evaluated. A conversation matches a set when every NON-EMPTY selector
-// contains it: Channels, ConnectionIds, TypeKeys (an empty conversation
+// contains it: Channels, the connection selector (ConnectionIds and/or
+// TeamSlugs — see SelectsConnection), TypeKeys (an empty conversation
 // type_key never matches a type-scoped set, so type-scoped sets only apply
-// once a conversation has been classified). At least one of those three must
-// be non-empty — tagging is opt-in, never org-wide by accident. Directions is
-// a message-level filter on top (which messages arm / are judged), not a
-// conversation selector. Matched sets
+// once a conversation has been classified). At least one of channels,
+// connection_ids, team_slugs or type_keys must be non-empty — tagging is opt-in, never org-wide by accident. Directions and
+// IncludeAutomated are message-level filters on top (which messages arm / are
+// judged), not conversation selectors. Matched sets
 // union their definition keys; timing takes the minimum quiet window and max
 // wait over the matched sets that evaluate in realtime. Keyed (org_id, key)
 // and module-deployable (conversation-tag-sets/<key>.json).
@@ -26,12 +27,28 @@ type ConversationTagSet struct {
 	DefinitionKeys []string  `json:"definition_keys"`
 	Channels       []Channel `json:"channels"`
 	ConnectionIds  []string  `json:"connection_ids"`
-	TypeKeys       []string  `json:"type_keys"`
+	// TeamSlugs scopes the set to the connections owned by members of these
+	// platform teams (user-scoped connections only — an org-scoped connection
+	// has no owner and never belongs to a team).
+	TeamSlugs []string `json:"team_slugs"`
+	// TeamConnectionIds is SERVER-OWNED and read-only: the ids of the org's
+	// connections owned by a member of one of TeamSlugs, resolved when the set
+	// is saved and re-resolved when a connection or a team membership changes.
+	// Never accepted in a request; never touches the user-authored
+	// ConnectionIds.
+	TeamConnectionIds []string `json:"team_connection_ids"`
+	TypeKeys          []string `json:"type_keys"`
 	// Directions narrows which NEW messages arm a realtime evaluation (and
 	// which messages a completion evaluation judges for message/span scope):
 	// inbound only, outbound only, or both when empty. A definition's own
 	// Directions narrows further.
 	Directions []MessageDirection `json:"directions"`
+	// IncludeAutomated is the second message-level filter, read the same way
+	// as Directions: false (the default) means a message marked is_automated
+	// neither arms a realtime evaluation nor is judged for message/span
+	// scope — it stays readable as context. true treats it like any other
+	// message.
+	IncludeAutomated bool `json:"include_automated"`
 	// EvaluateOn is a non-empty subset of [realtime, completion]: realtime =
 	// the debounced window after new messages arrive; completion = once the
 	// conversation completed (final transcript + summary for spoken media, End
@@ -78,6 +95,41 @@ func (set ConversationTagSet) ArmsOn(direction MessageDirection) bool {
 	}
 	for _, entry := range set.Directions {
 		if entry == direction {
+			return true
+		}
+	}
+	return false
+}
+
+// ArmsOnAutomated reports whether a message with the given automated mark may
+// arm a realtime evaluation under this set: a message nobody marked always
+// may, a marked one only when the set includes automated messages.
+func (set ConversationTagSet) ArmsOnAutomated(isAutomated bool) bool {
+	return !isAutomated || set.IncludeAutomated
+}
+
+// HasConnectionSelector reports whether the set narrows by connection: either
+// explicit connection_ids or team_slugs. A team-scoped set keeps its selector
+// active even when its resolution is empty, so it then matches nothing rather
+// than every connection.
+func (set ConversationTagSet) HasConnectionSelector() bool {
+	return len(set.ConnectionIds) > 0 || len(set.TeamSlugs) > 0
+}
+
+// SelectsConnection is THE connection-selector rule: no selector accepts
+// every connection; otherwise the connection must be in ConnectionIds ∪
+// TeamConnectionIds.
+func (set ConversationTagSet) SelectsConnection(connectionId string) bool {
+	if !set.HasConnectionSelector() {
+		return true
+	}
+	for _, id := range set.ConnectionIds {
+		if id == connectionId {
+			return true
+		}
+	}
+	for _, id := range set.TeamConnectionIds {
+		if id == connectionId {
 			return true
 		}
 	}

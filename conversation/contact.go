@@ -52,7 +52,7 @@ type Contact struct {
 	// sticks until cleared, and a cleared value refills on the next sweep.
 	Timezone string `json:"timezone,omitempty"`
 	// Locale is the person's BCP-47 language tag with optional region (de,
-	// de-CH, pt-BR) — canonical casing from logic.NormalizeLocale. Named
+	// de-CH, pt-BR) — canonical casing from common.NormalizeLocale. Named
 	// locale, not language: the region subtag carries formatting conventions
 	// on top of the language; a consumer needing the bare language parses the
 	// tag (language.Parse(locale).Base()). Distinct from Transcription.Language

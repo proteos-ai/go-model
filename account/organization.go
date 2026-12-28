@@ -16,11 +16,22 @@ const (
 	OrganizationKindSandbox    OrganizationKind = "sandbox"
 )
 
+// OrganizationStatus says whether an organization is in use. A deleting org is
+// closed: nobody can act in it, it is in no listing, and its teardown removes
+// its data and then the org itself.
+type OrganizationStatus string
+
+const (
+	OrganizationStatusActive   OrganizationStatus = "active"
+	OrganizationStatusDeleting OrganizationStatus = "deleting"
+)
+
 type Organization struct {
-	Id          string           `json:"id" sortable:""`
-	Name        string           `json:"name" sortable:""`
-	Description string           `json:"description" sortable:""`
-	Kind        OrganizationKind `json:"kind" sortable:""`
+	Id          string             `json:"id" sortable:""`
+	Name        string             `json:"name" sortable:""`
+	Description string             `json:"description" sortable:""`
+	Kind        OrganizationKind   `json:"kind" sortable:""`
+	Status      OrganizationStatus `json:"status"`
 	// ParentOrgId is the production org a staging or sandbox org belongs to;
 	// empty for a production org.
 	ParentOrgId string         `json:"parent_org_id,omitempty"`

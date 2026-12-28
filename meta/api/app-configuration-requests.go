@@ -6,17 +6,20 @@ import (
 )
 
 type CreateAppConfigurationRequest struct {
-	Slug            string                                  `json:"slug" validate:"required"`
-	ModuleSlug      string                                  `json:"module_slug"`
-	AppSlug         string                                  `json:"app_slug" validate:"required"`
-	ProfileSlug     string                                  `json:"profile_slug"`
-	Home            *metamodel.AppHome                      `json:"home,omitempty"`
-	MenuSlug        string                                  `json:"menu_slug,omitempty"`
-	DefaultAgentKey string                                  `json:"default_agent_key,omitempty"`
-	AgentKeys       []string                                `json:"agent_keys,omitempty"`
-	RecordPages     map[string]metamodel.RecordPageBinding  `json:"record_pages,omitempty"`
-	ActionPages     map[string]metamodel.TriggerPageBinding `json:"action_pages,omitempty"`
-	WorkflowPages   map[string]metamodel.TriggerPageBinding `json:"workflow_pages,omitempty"`
+	Slug            string             `json:"slug" validate:"required"`
+	ModuleSlug      string             `json:"module_slug"`
+	AppSlug         string             `json:"app_slug" validate:"required"`
+	ProfileSlug     string             `json:"profile_slug"`
+	Home            *metamodel.AppHome `json:"home,omitempty"`
+	MenuSlug        string             `json:"menu_slug,omitempty"`
+	DefaultAgentKey string             `json:"default_agent_key,omitempty"`
+	AgentKeys       []string           `json:"agent_keys,omitempty"`
+	// AgentExtensionKeys: the agent extensions whose in_app parts apply in
+	// this app. Not validated here (agent-service references).
+	AgentExtensionKeys []string                                `json:"agent_extension_keys,omitempty"`
+	RecordPages        map[string]metamodel.RecordPageBinding  `json:"record_pages,omitempty"`
+	ActionPages        map[string]metamodel.TriggerPageBinding `json:"action_pages,omitempty"`
+	WorkflowPages      map[string]metamodel.TriggerPageBinding `json:"workflow_pages,omitempty"`
 	// SearchableEntities: entity slugs the command palette searches inside
 	// this app. Each must name an existing entity.
 	SearchableEntities []string `json:"searchable_entities,omitempty"`
@@ -32,6 +35,7 @@ type UpdateAppConfigurationRequest struct {
 	MenuSlug           *string                                  `json:"menu_slug,omitempty"`
 	DefaultAgentKey    *string                                  `json:"default_agent_key,omitempty"`
 	AgentKeys          *[]string                                `json:"agent_keys,omitempty"`
+	AgentExtensionKeys *[]string                                `json:"agent_extension_keys,omitempty"`
 	RecordPages        *map[string]metamodel.RecordPageBinding  `json:"record_pages,omitempty"`
 	ActionPages        *map[string]metamodel.TriggerPageBinding `json:"action_pages,omitempty"`
 	WorkflowPages      *map[string]metamodel.TriggerPageBinding `json:"workflow_pages,omitempty"`

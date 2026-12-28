@@ -45,6 +45,13 @@ const (
 	// its own writes from everyone else's. Honoured only on a request whose
 	// origin is OriginConnector.
 	HeaderConnectorMappingKey = "X-Proteos-Connector-Mapping-Key"
+	// HeaderCallContactIds says that a request is made for an agent on a phone
+	// call, and which contact is on the line: its id and the ids of contacts
+	// merged into it, separated by commas (CallContactUnknown for nobody known). knowledge-service then hides the spaces of all other contacts. It
+	// only ever takes access away, so it is honoured from anybody.
+	HeaderCallContactIds = "X-Proteos-Call-Contact-Ids"
+	// CallContactUnknown is the HeaderCallContactIds of a call with nobody we know.
+	CallContactUnknown = "unknown"
 )
 
 // IsEdge reports whether the origin is one of the gateway's.

@@ -108,6 +108,10 @@ type AgentFlowRunStep struct {
 	StepKey       string `json:"step_key"`
 	StepName      string `json:"step_name"`
 	Instructions  string `json:"instructions"`
+	// Narrate is the step's Narrate rendered: what the surface tells the
+	// person on entering the step. It keeps the markers of its highlights
+	// ("[n]"), which the surface takes out.
+	Narrate string `json:"narrate,omitempty"`
 	// Collects are the step's variables, set or not.
 	Collects []AgentFlowRunVariable `json:"collects"`
 	// Paths are the choice paths whose condition holds now.
@@ -133,6 +137,22 @@ type AgentFlowRunPath struct {
 	Key         string `json:"key"`
 	Label       string `json:"label"`
 	Description string `json:"description,omitempty"`
+	// LeadsTo is the step the run stops at when the path is taken now, when
+	// that step narrates: the surface says it at the press, before the run's
+	// answer. Absent on a run update no run operation made.
+	LeadsTo *AgentFlowRunPathLeadsTo `json:"leads_to,omitempty"`
+}
+
+// AgentFlowRunPathLeadsTo is where an open path leads: the step the run would
+// be on, named as the run update of that move names it (Visit,
+// AgentFlowKey, StepKey), and that step's narrate, rendered. Highlights is
+// how many highlights the step's pages hold: the numbers its narrate can mark.
+type AgentFlowRunPathLeadsTo struct {
+	Visit        int    `json:"visit"`
+	AgentFlowKey string `json:"agent_flow_key"`
+	StepKey      string `json:"step_key"`
+	Narrate      string `json:"narrate"`
+	Highlights   int    `json:"highlights"`
 }
 
 // AgentFlowRunPage is a page of the active step with its target rendered over

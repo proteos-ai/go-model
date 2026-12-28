@@ -24,6 +24,13 @@ type CreateAgentRequest struct {
 	Runtime agentmodel.Runtime `json:"runtime"`
 	// VoiceStyle defaults to agentmodel.DefaultVoiceStyle when omitted.
 	VoiceStyle agentmodel.VoiceStyle `json:"voice_style"`
+	// VoiceConfig is how the agent sounds in a voice session; omitted, it sets
+	// nothing of it.
+	VoiceConfig agentmodel.VoiceConfig `json:"voice_config"`
+	// Locale is a BCP-47 tag ("de", "de-AT"); omitted, the agent has none.
+	Locale string `json:"locale"`
+	// PhoneConfig is taken on the phone runtime only.
+	PhoneConfig agentmodel.PhoneConfig `json:"phone_config"`
 }
 
 type UpdateAgentRequest struct {
@@ -42,6 +49,12 @@ type UpdateAgentRequest struct {
 	HasMemory    *bool                   `json:"has_memory,omitempty"`
 	Runtime      *agentmodel.Runtime     `json:"runtime,omitempty"`
 	VoiceStyle   *agentmodel.VoiceStyle  `json:"voice_style,omitempty"`
+	// VoiceConfig replaces the agent's; omitted, it stays as it is.
+	VoiceConfig *agentmodel.VoiceConfig `json:"voice_config,omitempty"`
+	// Locale "" clears the agent's locale; omitted, it stays as it is.
+	Locale *string `json:"locale,omitempty"`
+	// PhoneConfig replaces the agent's; omitted, it stays as it is.
+	PhoneConfig *agentmodel.PhoneConfig `json:"phone_config,omitempty"`
 }
 
 type GetManyAgentsQuery struct {

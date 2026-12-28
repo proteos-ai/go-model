@@ -1,6 +1,8 @@
 package conversationmodel
 
 import (
+	"bytes"
+	"encoding/json"
 	"time"
 
 	"go.proteos.ai/model/common"
@@ -81,6 +83,33 @@ type ChannelAction struct {
 	CreatedBy common.UserRef `json:"created_by"`
 	UpdatedAt time.Time      `json:"updated_at" sortable:""`
 	UpdatedBy common.UserRef `json:"updated_by"`
+}
+
+// UnmarshalJSON decodes a channel action as the API and the event bus carry
+// it. Params is a union keyed by ActionType, which encoding/json cannot
+// rebuild by itself: without this, every action that carries params (the API
+// always writes the field) fails to decode. Params of a type this build does
+// not know stay nil, so a newer server does not break an older client.
+func (action *ChannelAction) UnmarshalJSON(data []byte) error {
+	type plain ChannelAction
+	decoded := struct {
+		*plain
+		Params json.RawMessage `json:"params,omitempty"`
+	}{plain: (*plain)(action)}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	action.Params = nil
+	raw := bytes.TrimSpace(decoded.Params)
+	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) || !action.ActionType.IsChannelActionRowType() {
+		return nil
+	}
+	params, err := DecodeChannelActionParams(action.ActionType, raw)
+	if err != nil {
+		return err
+	}
+	action.Params = params
+	return nil
 }
 
 // ChannelActionCapability declares ONE action type a connector can perform,

@@ -80,6 +80,11 @@ type Message struct {
 	// without the quote the email carried — what ingest imports keeps its full
 	// body instead. Set at creation, never changed.
 	IsSentFromPlatform bool `json:"is_sent_from_platform,omitempty"`
+	// IsAutomated: an engine sent this message without a person pressing send
+	// (the send or draft request said so). A conversation tag set skips such
+	// messages unless it includes them. Set at creation, never changed; ingest
+	// never sets it.
+	IsAutomated bool `json:"is_automated,omitempty"`
 	// DraftVersion is the newest entry in this draft's history. 0 until the first
 	// real change, when the draft as proposed becomes version 1.
 	DraftVersion int `json:"draft_version,omitempty"`

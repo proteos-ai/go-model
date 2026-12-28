@@ -53,6 +53,8 @@ var platformEntities = []PlatformEntity{
 	{Slug: "design-references", Name: "Design References"},
 	// A customer hostname bound to the org's public pages (+ its certificate).
 	{Slug: "custom-domains", Name: "Custom Domains"},
+	// What a custom domain serves: routes to public pages, redirects, head.
+	{Slug: "sites", Name: "Sites"},
 	// System (metadata-service)
 	{Slug: "modules", Name: "Modules"},
 	{Slug: "variables", Name: "Variables"},
@@ -179,6 +181,12 @@ var platformEntities = []PlatformEntity{
 	{Slug: "scheduling-links", Name: "Scheduling Links"},
 	{Slug: "scheduling-profiles", Name: "Scheduling Profiles"},
 	{Slug: "availability-constraints", Name: "Availability Constraints"},
+	// Dialing (dialer-service). A dialer queue is ordered outbound work with
+	// its calling rules, and its grant covers the queue's items too. A dialer
+	// session is one operator's sitting on a queue. A call is one dial attempt.
+	{Slug: EntitySlugDialerQueues, Name: "Dialer Queues"},
+	{Slug: EntitySlugDialerSessions, Name: "Dialer Sessions"},
+	{Slug: EntitySlugCalls, Name: "Calls"},
 	// Discovery (discovery-service). What users send Proteos to show how they
 	// work: screenshots, recordings and written feedback — ink-annotated
 	// frames kept as data. Mass noun: the slug has no plural form.
@@ -203,6 +211,15 @@ var platformEntities = []PlatformEntity{
 	// Org-level; org roles read, only platform admins write.
 	{Slug: EntitySlugUsageLimits, Name: "Usage Limits"},
 }
+
+// dialer-service's slugs, named because its route gates and its repositories'
+// owner predicates key off them: a scoped caller reaches the queues they or
+// their teams own, the sessions they operate, and the calls of both.
+const (
+	EntitySlugDialerQueues   = "dialer-queues"
+	EntitySlugDialerSessions = "dialer-sessions"
+	EntitySlugCalls          = "calls"
+)
 
 // enrichment-service gates its routes on these slugs.
 const (

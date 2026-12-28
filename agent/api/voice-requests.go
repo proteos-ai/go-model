@@ -29,6 +29,22 @@ type StartVoiceResponse struct {
 	// VoiceStyle is when the voice of the session's agent speaks: the page
 	// tells a moderator's voice model when the conversation has gone quiet.
 	VoiceStyle agentmodel.VoiceStyle `json:"voice_style"`
+	// Opening is what the page tells the voice model when the connection opens,
+	// so that it speaks first: the opening of the session's agent, on a session
+	// nobody has written or spoken in yet. Empty: the voice model waits for the
+	// person, unless the page has an opening of its own.
+	Opening string `json:"opening,omitempty"`
+}
+
+// ListVoicesResponse is the voices an agent can speak with in a voice session.
+type ListVoicesResponse struct {
+	Data []agentmodel.VoiceInfo `json:"data"`
+	// DefaultVoice is the id of the voice of an agent that names none, when the
+	// org's default agent names none either.
+	DefaultVoice string `json:"default_voice"`
+	// OrgVoice is the id of the voice an agent of this org speaks with when it
+	// names none: the voice of the org's default agent, else DefaultVoice.
+	OrgVoice string `json:"org_voice"`
 }
 
 // SpeechSpeaker is who said an utterance of a voice session.

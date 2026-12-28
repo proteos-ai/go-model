@@ -1,6 +1,8 @@
 package metaapi
 
 import (
+	"time"
+
 	"go.proteos.ai/model/common"
 	"go.proteos.ai/model/meta"
 )
@@ -18,15 +20,21 @@ type CreatePageRequest struct {
 	// metamodel.Page.
 	Kind      metamodel.PageActionKind `json:"kind,omitempty"`
 	Reference string                   `json:"reference,omitempty"`
-	Actions   []metamodel.PageAction   `json:"actions"`
-	Layout    metamodel.PageLayout     `json:"layout" validate:"required"`
+	// Description / SocialImageUrl: public pages only. See metamodel.Page.
+	Description    string                 `json:"description"`
+	SocialImageUrl string                 `json:"social_image_url"`
+	Actions        []metamodel.PageAction `json:"actions"`
+	Layout         metamodel.PageLayout   `json:"layout" validate:"required"`
 }
 
 type UpdatePageRequest struct {
-	Name       *string                 `json:"name,omitempty"`
-	ModuleSlug *string                 `json:"module_slug,omitempty"`
-	Actions    *[]metamodel.PageAction `json:"actions,omitempty"`
-	Layout     *metamodel.PageLayout   `json:"layout,omitempty"`
+	Name       *string `json:"name,omitempty"`
+	ModuleSlug *string `json:"module_slug,omitempty"`
+	// Description / SocialImageUrl: an empty string clears the field.
+	Description    *string                 `json:"description,omitempty"`
+	SocialImageUrl *string                 `json:"social_image_url,omitempty"`
+	Actions        *[]metamodel.PageAction `json:"actions,omitempty"`
+	Layout         *metamodel.PageLayout   `json:"layout,omitempty"`
 }
 
 type GetManyPagesQuery struct {
@@ -71,4 +79,17 @@ type PublicPageComponent struct {
 type PublicPageResponse struct {
 	Page       metamodel.Page        `json:"page"`
 	Components []PublicPageComponent `json:"components"`
+}
+
+// PublicPageListItem names one public page of an org.
+type PublicPageListItem struct {
+	Slug      string    `json:"slug"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// PublicPageListResponse is the payload of the unauthenticated
+// GET /meta/v1/public/orgs/{orgId}/pages: the org's public pages, by slug.
+// It names what is world-readable page by page already, as a sitemap does.
+type PublicPageListResponse struct {
+	Pages []PublicPageListItem `json:"pages"`
 }

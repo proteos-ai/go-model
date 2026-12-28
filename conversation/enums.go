@@ -171,6 +171,30 @@ const (
 	CallStatusCanceled   CallStatus = "canceled"
 )
 
+// MachineDetection is who listens to an answered server-placed call to tell a
+// person from an answering machine. A dialer queue names it for its parallel
+// lines; it rides on the request that places the line.
+type MachineDetection string
+
+const (
+	// MachineDetectionOff: nobody listens. Nothing is hung up by detection.
+	MachineDetectionOff MachineDetection = "off"
+	// MachineDetectionProvider: the phone provider listens beside the call
+	// and reports its verdict a few seconds after the answer.
+	MachineDetectionProvider MachineDetection = "provider"
+	// MachineDetectionModel: a hosted voice model is sent the audio of
+	// whoever answered, beside the call, and reports its verdict. The
+	// provider's own detection is not asked for.
+	MachineDetectionModel MachineDetection = "model"
+)
+
+// IsByProvider says whether the phone provider is to detect. "" is a caller
+// that names no detection (a phone agent's call, an older dialer): the
+// provider detects, as it did before there was a choice.
+func (detection MachineDetection) IsByProvider() bool {
+	return detection == "" || detection == MachineDetectionProvider
+}
+
 // IsTerminal reports whether the call reached a final state (the conversation
 // flips to ended and EndedAt stamps when it does).
 func (status CallStatus) IsTerminal() bool {

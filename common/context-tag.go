@@ -10,6 +10,9 @@ const (
 	// ContextTagConnectorMappingKey carries the connector mapping a connector
 	// request acts for (see HeaderConnectorMappingKey).
 	ContextTagConnectorMappingKey = "connectorMappingKey"
+	// ContextTagCallContactIds carries HeaderCallContactIds; absent on a request
+	// that is not made on a phone call.
+	ContextTagCallContactIds = "callContactIds"
 	// ContextTagPlatformRoles carries the token's platform roles, mirrored off
 	// the claims so a reader needs no second lookup. Only populated on the JWT
 	// path — see auth.PlatformAdminFromToken.

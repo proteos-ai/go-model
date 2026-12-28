@@ -12,6 +12,9 @@ type User struct {
 	FamilyName   string `json:"family_name" sortable:""`
 	ExternalId   string `json:"external_id" sortable:""`
 	DefaultOrgId string `json:"default_org_id" sortable:""`
+	// Locale is the language and region the user works in, as a BCP-47 tag
+	// ("de", "de-AT"); "" when they have not set one.
+	Locale string `json:"locale"`
 	// ProfileImage references the user's photo in the storage-service. Nil =
 	// no photo (clients render initials). Not sortable — it is a JSONB object.
 	ProfileImage *common.FileRef `json:"profile_image,omitempty"`

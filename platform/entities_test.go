@@ -4,8 +4,8 @@ import "testing"
 
 func TestEntities_CanonicalSet(t *testing.T) {
 	entities := Entities()
-	if len(entities) != 83 {
-		t.Fatalf("expected 83 platform entities, got %d", len(entities))
+	if len(entities) != 87 {
+		t.Fatalf("expected 87 platform entities, got %d", len(entities))
 	}
 	seen := make(map[string]bool, len(entities))
 	for _, entity := range entities {
@@ -28,7 +28,7 @@ func TestSlugs_MatchEntities(t *testing.T) {
 		"teams", "team-members",
 		"profiles", "user-profile-assignments",
 		"entities", "pages", "menu-configurations", "apps", "app-configurations", "components", "lists",
-		"list-views", "design-references", "custom-domains", "modules", "variables", "deployments", "record-drafts", "queries", "files",
+		"list-views", "design-references", "custom-domains", "sites", "modules", "variables", "deployments", "record-drafts", "queries", "files",
 		"hooks", "actions",
 		"workflows", "workflow-executions",
 		"knowledge-nodes", "knowledge-links", "knowledge-labels", "knowledge-spaces",
@@ -41,6 +41,7 @@ func TestSlugs_MatchEntities(t *testing.T) {
 		"conversation-tags", "conversation-objective-definitions", "conversation-objectives", "connectors", "connector-mappings",
 		"calendar-connections", "calendars", "calendar-events", "calendar-event-types",
 		"scheduling-links", "scheduling-profiles", "availability-constraints",
+		"dialer-queues", "dialer-sessions", "calls",
 		"discovery-evidence", "discovery-interview-definitions",
 		"enrichment-runs", "enrichment-mappings", "usage-records", "usage-limits",
 	}

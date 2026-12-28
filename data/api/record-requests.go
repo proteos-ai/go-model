@@ -29,6 +29,31 @@ type GetManyRecordsResponse struct {
 	Data []datamodel.Record  `json:"data"`
 }
 
+// ClaimRecordsRequest is the body of POST /data/v1/records/{entitySlug}/claim:
+// take records whose time has come, so that no other caller takes them too.
+//
+// A record is due when its Due attribute is not later than now, and free when
+// its Lease attribute is empty or not later than now. Each record taken gets
+// its lease set to now plus LeaseSeconds. A caller that finishes a record
+// clears or moves the due time itself; one that dies leaves the lease to run
+// out, after which the record is due again.
+type ClaimRecordsRequest struct {
+	// Due names the datetime attribute that says when a record is due.
+	Due string `json:"due"`
+	// Lease names the datetime attribute that holds the lease.
+	Lease string `json:"lease"`
+	// LeaseSeconds is how long a taken record stays taken, 1 to 3600.
+	LeaseSeconds int `json:"lease_seconds"`
+	// Limit is the most records to take, 1 to 100. Zero means 1.
+	Limit int `json:"limit,omitempty"`
+}
+
+// ClaimRecordsResponse holds the records taken, earliest due first, as they
+// are stored after the claim. It is empty when nothing was due and free.
+type ClaimRecordsResponse struct {
+	Data []datamodel.Record `json:"data"`
+}
+
 // === Batch Operations ===
 
 // BatchTransactionStatus represents the status of a batch transaction

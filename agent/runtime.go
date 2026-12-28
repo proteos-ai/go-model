@@ -34,13 +34,21 @@ const (
 	// with that person's own model credential. Claude Code on Daytona is the
 	// provider today.
 	RuntimeSandbox Runtime = "sandbox"
+	// RuntimePhone answers phone calls: a voice provider listens, runs the model
+	// and speaks, and hands every tool call to agent-service. A session is one
+	// call, opened when the call is routed to the agent and over when it ends,
+	// so it takes no typed messages. The agent works as the user its PhoneConfig
+	// names, never as whoever the caller says they are. Vapi is the provider.
+	// A deployment set up for it runs the calls of agents on a gpt-live model,
+	// which hears and speaks itself, directly on OpenAI's Live API instead.
+	RuntimePhone Runtime = "phone"
 )
 
 // DefaultRuntime is the runtime of an agent that names none, and of every agent
 // and session created before runtimes existed.
 const DefaultRuntime = RuntimeDurable
 
-var Runtimes = []Runtime{RuntimeDurable, RuntimeEmbedded, RuntimeSandbox}
+var Runtimes = []Runtime{RuntimeDurable, RuntimeEmbedded, RuntimeSandbox, RuntimePhone}
 
 func (Runtime) Enum() []interface{} {
 	enums := []interface{}{}

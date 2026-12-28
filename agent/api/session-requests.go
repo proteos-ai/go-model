@@ -24,6 +24,13 @@ type CreateSessionRequest struct {
 	// IsVoiceRecorded has the voice provider record the voice sessions of this
 	// session (see the voice recording route).
 	IsVoiceRecorded bool `json:"is_voice_recorded,omitempty"`
+	// AppSlug is the app the person has open, "" outside one. The session's agent
+	// may delegate to the agents that app's configuration lists (see
+	// agentmodel.Session.AppSlug).
+	AppSlug string `json:"app_slug,omitempty"`
+	// Locale is the language and region the session is held in, as a BCP-47 tag
+	// ("de", "de-AT"). Omitted, the session takes the agent's.
+	Locale string `json:"locale,omitempty"`
 }
 
 // AppendEventRequest posts a client event onto a session. Payload is raw JSON: it
@@ -44,6 +51,11 @@ type AppendEventRequest struct {
 	// names differ from the session's current client tools they replace them before
 	// the turn runs. Omitted, the session's tools are left as they are.
 	ClientTools []agentmodel.ClientToolSpec `json:"client_tools,omitempty"`
+	// AppSlug is the app the sending surface has open, honoured on user.message
+	// only, like ClientTools: when it differs from the session's it replaces it
+	// before the turn runs. Omitted, the session keeps its app; a surface outside
+	// any app leaves it as it was.
+	AppSlug string `json:"app_slug,omitempty"`
 	// RejectIfRunning refuses a user.message posted while a turn runs with 409
 	// session_running, instead of queueing it for the model (the default: the
 	// running turn reads it with its next tool results where the runtime allows,

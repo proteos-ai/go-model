@@ -7,8 +7,12 @@ import (
 
 // CreateConversationTagSetRequest creates one tag set: which definitions to
 // evaluate (DefinitionKeys, ≥ 1, each must exist), for which conversations
-// (at least one of Channels / ConnectionIds / TypeKeys non-empty; Directions
-// additionally limits which messages arm/are judged — empty = both), when
+// (at least one of Channels / ConnectionIds / TeamSlugs / TypeKeys non-empty;
+// TeamSlugs selects the connections owned by those platform teams' members,
+// resolved server-side into the set's read-only team_connection_ids; Directions
+// additionally limits which messages arm/are judged — empty = both;
+// IncludeAutomated lets messages marked is_automated arm/be judged too —
+// false, the default, skips them), when
 // (EvaluateOn ⊆ [realtime, completion], ≥ 1) and the realtime timing (nil ⇒
 // defaults: quiet 90s, max wait 600s). IsEnabled nil ⇒ true. ModuleSlug is
 // stamped by `pro module deploy`.
@@ -18,8 +22,10 @@ type CreateConversationTagSetRequest struct {
 	DefinitionKeys     []string                                   `json:"definition_keys" validate:"required,min=1"`
 	Channels           []conversationmodel.Channel                `json:"channels"`
 	ConnectionIds      []string                                   `json:"connection_ids"`
+	TeamSlugs          []string                                   `json:"team_slugs"`
 	TypeKeys           []string                                   `json:"type_keys"`
 	Directions         []conversationmodel.MessageDirection       `json:"directions"`
+	IncludeAutomated   bool                                       `json:"include_automated"`
 	EvaluateOn         []conversationmodel.ConversationTagTrigger `json:"evaluate_on" validate:"required,min=1"`
 	QuietWindowSeconds *int                                       `json:"quiet_window_seconds,omitempty"`
 	MaxWaitSeconds     *int                                       `json:"max_wait_seconds,omitempty"`
@@ -28,14 +34,17 @@ type CreateConversationTagSetRequest struct {
 }
 
 // UpdateConversationTagSetRequest is a partial update — nil leaves the stored
-// value untouched; slices replace wholesale. Key is immutable.
+// value untouched; slices replace wholesale. Key is immutable. There is no
+// team_connection_ids field on either request: it is server-owned.
 type UpdateConversationTagSetRequest struct {
 	Name               *string                                     `json:"name,omitempty" validate:"omitempty,max=255"`
 	DefinitionKeys     *[]string                                   `json:"definition_keys,omitempty"`
 	Channels           *[]conversationmodel.Channel                `json:"channels,omitempty"`
 	ConnectionIds      *[]string                                   `json:"connection_ids,omitempty"`
+	TeamSlugs          *[]string                                   `json:"team_slugs,omitempty"`
 	TypeKeys           *[]string                                   `json:"type_keys,omitempty"`
 	Directions         *[]conversationmodel.MessageDirection       `json:"directions,omitempty"`
+	IncludeAutomated   *bool                                       `json:"include_automated,omitempty"`
 	EvaluateOn         *[]conversationmodel.ConversationTagTrigger `json:"evaluate_on,omitempty"`
 	QuietWindowSeconds *int                                        `json:"quiet_window_seconds,omitempty"`
 	MaxWaitSeconds     *int                                        `json:"max_wait_seconds,omitempty"`

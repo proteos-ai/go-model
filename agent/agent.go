@@ -46,6 +46,15 @@ type Agent struct {
 	// VoiceStyle is when the agent's voice speaks in a voice session (see
 	// VoiceStyle).
 	VoiceStyle VoiceStyle `json:"voice_style"`
+	// VoiceConfig is how the agent sounds in a voice session (see VoiceConfig);
+	// empty on an agent that sets nothing of it.
+	VoiceConfig VoiceConfig `json:"voice_config"`
+	// Locale is the locale of this agent's sessions that are created without
+	// one of their own (see Session.Locale); "" when the agent has none.
+	Locale string `json:"locale"`
+	// PhoneConfig is how an agent on the phone runtime takes calls; empty on
+	// every other runtime.
+	PhoneConfig PhoneConfig `json:"phone_config"`
 	// Runtime is what runs this agent's sessions (see Runtime). A session keeps
 	// the runtime the agent had when the session was created.
 	Runtime   Runtime        `json:"runtime"`

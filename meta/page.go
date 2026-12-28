@@ -167,10 +167,15 @@ type Page struct {
 	Kind      PageActionKind `json:"kind,omitempty" sortable:""`
 	Reference string         `json:"reference,omitempty" sortable:""`
 	Name      string         `json:"name" sortable:""`
-	Actions   []PageAction   `json:"actions"`
-	Layout    PageLayout     `json:"layout"`
-	CreatedAt time.Time      `json:"created_at" sortable:""`
-	CreatedBy common.UserRef `json:"created_by" sortable:""`
-	UpdatedAt time.Time      `json:"updated_at" sortable:""`
-	UpdatedBy common.UserRef `json:"updated_by" sortable:""`
+	// Description / SocialImageUrl are what a public page says in its
+	// document head: the summary a search result shows and the image a link
+	// preview shows. Public pages only. Empty: the site's (SiteHead).
+	Description    string         `json:"description,omitempty"`
+	SocialImageUrl string         `json:"social_image_url,omitempty"`
+	Actions        []PageAction   `json:"actions"`
+	Layout         PageLayout     `json:"layout"`
+	CreatedAt      time.Time      `json:"created_at" sortable:""`
+	CreatedBy      common.UserRef `json:"created_by" sortable:""`
+	UpdatedAt      time.Time      `json:"updated_at" sortable:""`
+	UpdatedBy      common.UserRef `json:"updated_by" sortable:""`
 }

@@ -90,6 +90,11 @@ type SendMessageRequest struct {
 	// snapshot of the layout that went out. Ignored on every channel but
 	// email.
 	Layout string `json:"layout,omitempty" validate:"max=100"`
+	// IsAutomated marks a message an engine sends without a person pressing
+	// send (a sequence step, a scheduled follow-up). The message keeps the
+	// mark, and a conversation tag set skips such messages unless it sets
+	// include_automated. Leave it false for a send a person made.
+	IsAutomated bool `json:"is_automated,omitempty"`
 }
 
 // UpdateDraftRequest edits a status=draft message — full replacement of the
