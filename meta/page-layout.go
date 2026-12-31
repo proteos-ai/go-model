@@ -562,10 +562,10 @@ func (StepperElement) LayoutType() LayoutElementType { return LayoutElementTypeS
 type FieldLabelPosition string
 
 const (
-	// FieldLabelPositionTop stacks the label over the value. The default.
+	// FieldLabelPositionTop stacks the label over the value.
 	FieldLabelPositionTop FieldLabelPosition = "top"
 	// FieldLabelPositionSide puts the label to the left of the value in one
-	// compact row. For property lists and side panels.
+	// compact row. The default: an absent label_position draws as side.
 	FieldLabelPositionSide FieldLabelPosition = "side"
 )
 
