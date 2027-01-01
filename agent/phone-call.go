@@ -12,6 +12,10 @@ type PhoneCallBriefing struct {
 	Goal string `json:"goal,omitempty"`
 	// Context is what the agent should know for the goal.
 	Context string `json:"context,omitempty"`
+	// VoicemailAction is what the caller of the call, such as a dialer queue,
+	// wants the agent to do on an answering machine: leave_message or
+	// hang_up. "" = the agent's own phone_config.voicemail_action.
+	VoicemailAction string `json:"voicemail_action,omitempty"`
 	// Contact is who the other side's number belongs to; nil when nobody known.
 	Contact *PhoneCallContact `json:"contact,omitempty"`
 	// RemembersContact says that the call is added to the contact's memory, also

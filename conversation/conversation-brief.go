@@ -10,20 +10,22 @@ import (
 // these people about this": the conversation sibling of a draft message. An
 // agent (or a person) writes what the conversation should cover, a human
 // opens the brief (a phone brief opens the softphone, which shows it before
-// and during the call), and the brief binds to the conversation it was used
-// on so the conversation can later be judged against it.
+// and during the call), and the conversations held against it link to it.
 //
-// Binding is always EXPLICIT — the human's button press carries the brief id
+// Linking is always EXPLICIT — the human's button press carries the brief id
 // into the call (the softphone hands it to the provider, the call-start
-// callback attaches it), an attach call names the conversation, or the brief
-// names its calendar event and the meeting-bot start attaches it to that
-// meeting's conversation. Nothing matches briefs to conversations by contact
-// or number, and any number of briefs may be open for the same people,
-// channel, type and meeting at once: a brief is a prepared task, not a rule.
-// A conversation may carry several briefs (every invitee of a meeting can
-// bring their own); each brief's conversation_id is the link. Records that
-// want a brief (an activity) store its id; every UI surface renders from the
-// id.
+// callback links it), an attach call names the conversation, or the brief
+// names its calendar event and the meeting-bot start links it to that
+// meeting's conversation. A call carries the brief as its brief_id, so every
+// call made for a brief, a retry after a voicemail included, is found by GET
+// /conversations?brief_id=; any other conversation is the brief's
+// conversation_id. A brief stays open until it is discarded: it is reached
+// through what points to it (a task, a queue item, a calendar event), never
+// matched to conversations by contact or number, and any number of briefs
+// may be open for the same people, channel, type and meeting at once. A
+// conversation may carry several briefs (every invitee of a meeting can bring
+// their own). Records that want a brief (an activity) store its id; every UI
+// surface renders from the id.
 //
 // A brief on a calendar event is for ONE person's copy of the meeting by
 // default — the event owner reads it, the other invitees do not; one brief
@@ -45,7 +47,7 @@ type ConversationBrief struct {
 	// softphone); "" = unspecified — the brief is read-only guidance.
 	Channel Channel `json:"channel,omitempty" sortable:""`
 	// TypeKey is the ConversationType the conversation is meant to be; "" =
-	// untyped. Stamped onto the conversation when the brief attaches.
+	// untyped. Stamped onto an untyped conversation when the brief links.
 	TypeKey string `json:"type_key,omitempty"`
 	// CalendarEventId is the calendar event (one person's mirror row) the
 	// brief prepares; "" = not tied to a meeting. The meeting-bot start
@@ -65,14 +67,13 @@ type ConversationBrief struct {
 	// event is never widened to whoever can see the meeting conversation.
 	// Read-only; serializes as an array, never null.
 	InviteeUserIds []string `json:"invitee_user_ids"`
-	// ConversationId is the conversation the brief was used on; "" while
-	// prepared or discarded.
+	// ConversationId is the meeting or other conversation the brief was
+	// attached to; "" until then, and for calls, which link through their
+	// brief_id instead.
 	ConversationId string                  `json:"conversation_id,omitempty"`
 	Status         ConversationBriefStatus `json:"status" sortable:""`
 	// Content is the guidance text (markdown allowed).
-	Content string `json:"content"`
-	// UsedAt stamps the moment the brief attached to a conversation.
-	UsedAt    *time.Time     `json:"used_at,omitempty"`
+	Content   string         `json:"content"`
 	CreatedAt time.Time      `json:"created_at" sortable:""`
 	CreatedBy common.UserRef `json:"created_by"`
 	UpdatedAt time.Time      `json:"updated_at" sortable:""`

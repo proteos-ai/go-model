@@ -21,7 +21,11 @@ type DialerSession struct {
 	IsAutoDialingEnabled bool       `json:"is_auto_dialing_enabled"`
 	// FromNumber is the caller id of the session's calls. Empty = the
 	// connection's first number.
-	FromNumber string                 `json:"from_number"`
+	FromNumber string `json:"from_number"`
+	// IsStanding says that the queue keeps the session open for its
+	// AgentKey: it waits when nothing is due instead of ending, and only
+	// clearing the queue's agent or archiving the queue ends it.
+	IsStanding bool                   `json:"is_standing"`
 	Status     DialerSessionStatus    `json:"status" sortable:""`
 	StartedAt  time.Time              `json:"started_at" sortable:""`
 	EndedAt    *time.Time             `json:"ended_at"`

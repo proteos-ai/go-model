@@ -46,6 +46,10 @@ type ClaimRecordsRequest struct {
 	LeaseSeconds int `json:"lease_seconds"`
 	// Limit is the most records to take, 1 to 100. Zero means 1.
 	Limit int `json:"limit,omitempty"`
+	// Where narrows the claim to the records that match it, in the filter
+	// shape record lists take as `_filter`. Nil takes any due record. Fields
+	// are the entity's own attributes and columns; relation hops are refused.
+	Where *common.FilterGroup `json:"where,omitempty"`
 }
 
 // ClaimRecordsResponse holds the records taken, earliest due first, as they

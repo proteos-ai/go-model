@@ -6,6 +6,16 @@ import agentmodel "go.proteos.ai/model/agent"
 // be dialled from now on.
 type PreparePhoneLineRequest struct {
 	AgentKey string `json:"agent_key" binding:"required"`
+	// IsActingUserLent says that the caller has the agent work with its
+	// acting user's permissions on their behalf, as a dialer queue the agent
+	// works by itself does. It takes what naming that acting user takes: be
+	// that user, or hold write permission on all agents.
+	IsActingUserLent bool `json:"is_acting_user_lent,omitempty"`
+}
+
+// PreparePhoneLineResponse names the agent's acting user.
+type PreparePhoneLineResponse struct {
+	ActingUserId string `json:"acting_user_id"`
 }
 
 // CreateCallAgentSessionRequest asks for an address to dial a call to an agent on the
@@ -73,6 +83,14 @@ type PhoneSpeech struct {
 	Text    string `json:"text"`
 }
 
+// ListPhoneVoicesQuery says which voices to list.
+type ListPhoneVoicesQuery struct {
+	// VoiceModelId is the agent's voice model (agentmodel.ModelConfig.VoiceModelId):
+	// a voice model speaks its own voices only. "" lists the voices of an agent
+	// with none.
+	VoiceModelId string `form:"voice_model_id"`
+}
+
 // ListPhoneVoicesResponse is what a phone agent can speak with, the recommended
 // voices first.
 type ListPhoneVoicesResponse struct {
@@ -80,4 +98,7 @@ type ListPhoneVoicesResponse struct {
 	// HasLibrary is false when Data holds the recommended voices only: the org has
 	// not connected the phone provider, or the caller may not read its connection.
 	HasLibrary bool `json:"has_library"`
+	// DefaultVoice is the voice of an agent that names none. On a voice model it
+	// is also the voice of an agent that names one Data does not hold.
+	DefaultVoice agentmodel.PhoneVoice `json:"default_voice"`
 }

@@ -206,14 +206,15 @@ func (status CallStatus) IsTerminal() bool {
 	return false
 }
 
-// ConversationBriefStatus is the lifecycle of a ConversationBrief: prepared (open — editable,
-// waiting for its call), used (attached to a call conversation; terminal),
-// discarded (declined by a human or agent without a call; terminal).
+// ConversationBriefStatus is the lifecycle of a ConversationBrief: prepared
+// (open: editable, and it stays open across every conversation held against
+// it), discarded (closed by a human or agent; terminal). A brief is reached
+// through what points to it (a task, a queue item, a calendar event, the
+// calls that carry it), so nothing else ends it.
 type ConversationBriefStatus string
 
 const (
 	ConversationBriefStatusPrepared  ConversationBriefStatus = "prepared"
-	ConversationBriefStatusUsed      ConversationBriefStatus = "used"
 	ConversationBriefStatusDiscarded ConversationBriefStatus = "discarded"
 )
 

@@ -61,6 +61,22 @@ type DialerQueue struct {
 	// for nor a teammate is free. "" = none: such a call is hung up and
 	// stored as abandoned. Read on every answer, so a change holds at once.
 	FallbackAgentKey string `json:"fallback_agent_key"`
+	// AgentKey names the phone agent that works the queue by itself. While it
+	// is set and the queue is active, the service keeps one standing agent
+	// session open on the queue (DialerSession.IsStanding), which calls every
+	// item when it is due, retries included, with no session for anybody to
+	// start. Pausing the queue stops it placing calls; clearing the key or
+	// archiving the queue ends it. "" = nobody: people and the sessions they
+	// start work the queue.
+	AgentKey string `json:"agent_key"`
+	// AgentActingUserId is the agent's phone_config.acting_user_id, read from
+	// the agent when AgentKey was last saved: the standing session works the
+	// queue with that person's permissions, as the agent's tools do on its
+	// calls. Saving AgentKey again reads it afresh. Set by the service only.
+	AgentActingUserId string `json:"agent_acting_user_id"`
+	// VoicemailAction is what an agent calling for the queue does on an
+	// answering machine. "" = what the agent's own phone settings say.
+	VoicemailAction VoicemailAction `json:"voicemail_action"`
 	// MachineDetection is who tells a person from an answering machine on the
 	// lines of a parallel session. provider: a machine on the operator's line
 	// is hung up, and the other lines are cancelled once the provider says a

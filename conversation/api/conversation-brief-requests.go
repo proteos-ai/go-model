@@ -41,19 +41,20 @@ type UpdateConversationBriefRequest struct {
 	IsSharedWithParticipants *bool   `json:"is_shared_with_participants,omitempty"`
 }
 
-// AttachConversationBriefRequest binds an open brief to a conversation
-// explicitly (the after-the-fact door; the softphone attaches through the
-// call-start callback instead).
+// AttachConversationBriefRequest links an open brief to a conversation
+// explicitly (the after-the-fact door; the softphone links through the
+// call-start callback instead). The brief stays open.
 type AttachConversationBriefRequest struct {
 	ConversationId string `json:"conversation_id" validate:"required"`
 }
 
 // GetManyConversationBriefsQuery filters the org's briefs. ContactId = briefs
-// naming that person (containment); ConversationId = the brief a
-// conversation was held against.
+// naming that person (containment); ConversationId = the briefs a
+// conversation was held against: the one a call carries as its brief_id, and
+// the ones attached to it.
 type GetManyConversationBriefsQuery struct {
 	ContactId      *string `json:"contact_id" form:"contact_id"`
-	ConversationId *string `json:"conversation_id" form:"conversation_id" db:"conversation_id"`
+	ConversationId *string `json:"conversation_id" form:"conversation_id"`
 	// CalendarEventId = the briefs for one person's copy of an event.
 	CalendarEventId *string `json:"calendar_event_id" form:"calendar_event_id" db:"calendar_event_id"`
 	// CalendarEventIcalUid (+ CalendarEventStartAt to pin one instance of a

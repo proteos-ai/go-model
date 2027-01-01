@@ -24,6 +24,9 @@ type VoiceSession struct {
 	// voice session to the session the person is handed to, and back.
 	SessionId string             `json:"session_id"`
 	Status    VoiceSessionStatus `json:"status"`
+	// VoiceModelId is the voice model it runs on, from start to end; "" is the
+	// voice provider's default.
+	VoiceModelId string `json:"voice_model_id"`
 	// EndReason is why it ended; nil while it is active.
 	EndReason *VoiceEndReason `json:"end_reason"`
 	// DurationSeconds is how long the voice provider says the session lasted, as

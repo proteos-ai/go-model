@@ -70,6 +70,40 @@ func (status DialerQueueItemStatus) IsTerminal() bool {
 	return status == DialerQueueItemStatusCompleted || status == DialerQueueItemStatusCanceled
 }
 
+// VoicemailAction is what the queue's agent does when an answering machine
+// picks up. leave_message: it says in one sentence who called, never why.
+// hang_up: it ends the call without a word. "" on a queue: whatever the
+// agent's own phone settings say. Either way the call counts as an attempt
+// and the item is retried.
+type VoicemailAction string
+
+const (
+	VoicemailActionLeaveMessage VoicemailAction = "leave_message"
+	VoicemailActionHangUp       VoicemailAction = "hang_up"
+)
+
+// DialerQueueItemResult is how an item ended; empty while it is open.
+// reached: a call spoke to a person. attempts_used_up: it had every call the
+// queue allows without reaching one. canceled: it was withdrawn.
+type DialerQueueItemResult string
+
+const (
+	DialerQueueItemResultReached        DialerQueueItemResult = "reached"
+	DialerQueueItemResultAttemptsUsedUp DialerQueueItemResult = "attempts_used_up"
+	DialerQueueItemResultCanceled       DialerQueueItemResult = "canceled"
+)
+
+// DialerQueueItemDeferredReason is why a pending item waits past its own due
+// time; empty when nothing of the queue's holds it back. daily_cap: a contact
+// had max_attempts_per_day calls in the last day. retry_delay: nobody was
+// reached, and the queue waits retry_delay_minutes before the next round.
+type DialerQueueItemDeferredReason string
+
+const (
+	DialerQueueItemDeferredReasonDailyCap   DialerQueueItemDeferredReason = "daily_cap"
+	DialerQueueItemDeferredReasonRetryDelay DialerQueueItemDeferredReason = "retry_delay"
+)
+
 // DialerSessionStatus is a session's lifecycle.
 type DialerSessionStatus string
 

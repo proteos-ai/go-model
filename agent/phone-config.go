@@ -89,4 +89,8 @@ type PhoneConfig struct {
 	// caller is a stranger whose number can be faked, so the agent needs one
 	// before it can take a call.
 	ActingUserId string `json:"acting_user_id"`
+	// VoicemailAction is what the agent does when an answering machine picks
+	// up a call it placed: leave_message (say who called, never why; also "")
+	// or hang_up. A dialer queue may override it for its calls.
+	VoicemailAction string `json:"voicemail_action"`
 }

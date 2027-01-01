@@ -10,7 +10,9 @@ import (
 // defaults to the caller. Mode defaults to sequential, IsAutoDialingEnabled
 // to true, IsAgentOptInRequired to false, and the calling rules to the
 // model's defaults. FallbackAgentKey must name an agent that takes phone
-// calls and that the caller may use. MachineDetection defaults to provider.
+// calls and that the caller may use. AgentKey must too, and the caller must
+// be allowed to lend the agent's acting user: be that user, or hold write
+// permission on all agents. MachineDetection defaults to provider.
 type CreateDialerQueueRequest struct {
 	Name                 string                             `json:"name" validate:"required,max=255"`
 	Owner                *common.PrincipalRef               `json:"owner,omitempty"`
@@ -27,6 +29,8 @@ type CreateDialerQueueRequest struct {
 	RetryDelayMinutes    *int                               `json:"retry_delay_minutes,omitempty"`
 	MaxParallelDials     *int                               `json:"max_parallel_dials,omitempty"`
 	FallbackAgentKey     string                             `json:"fallback_agent_key,omitempty" validate:"omitempty,max=128"`
+	AgentKey             string                             `json:"agent_key,omitempty" validate:"omitempty,max=128"`
+	VoicemailAction      dialingmodel.VoicemailAction       `json:"voicemail_action,omitempty" validate:"omitempty,oneof=leave_message hang_up"`
 	MachineDetection     conversationmodel.MachineDetection `json:"machine_detection,omitempty" validate:"omitempty,oneof=off provider model"`
 	IsDetectFirstEnabled *bool                              `json:"is_detect_first_enabled,omitempty"`
 	NumberOrder          []dialingmodel.LineType            `json:"number_order,omitempty" validate:"omitempty,max=3,dive,oneof=mobile direct main"`
@@ -35,7 +39,8 @@ type CreateDialerQueueRequest struct {
 // UpdateDialerQueueRequest is a partial update; nil leaves a field as is.
 // Status changes go through pause / resume / archive. Running sessions keep
 // the mode and auto dialing they started with. FallbackAgentKey "" removes
-// the fallback agent.
+// the fallback agent. AgentKey "" stops the queue's own agent; naming an
+// agent, the same one included, reads its acting user afresh.
 type UpdateDialerQueueRequest struct {
 	Name                 *string                             `json:"name,omitempty" validate:"omitempty,min=1,max=255"`
 	Owner                *common.PrincipalRef                `json:"owner,omitempty"`
@@ -52,6 +57,8 @@ type UpdateDialerQueueRequest struct {
 	RetryDelayMinutes    *int                                `json:"retry_delay_minutes,omitempty"`
 	MaxParallelDials     *int                                `json:"max_parallel_dials,omitempty"`
 	FallbackAgentKey     *string                             `json:"fallback_agent_key,omitempty" validate:"omitempty,max=128"`
+	AgentKey             *string                             `json:"agent_key,omitempty" validate:"omitempty,max=128"`
+	VoicemailAction      *dialingmodel.VoicemailAction       `json:"voicemail_action,omitempty" validate:"omitnil,oneof='' leave_message hang_up"`
 	MachineDetection     *conversationmodel.MachineDetection `json:"machine_detection,omitempty" validate:"omitempty,oneof=off provider model"`
 	IsDetectFirstEnabled *bool                               `json:"is_detect_first_enabled,omitempty"`
 	NumberOrder          *[]dialingmodel.LineType            `json:"number_order,omitempty" validate:"omitempty,max=3,dive,oneof=mobile direct main"`

@@ -36,6 +36,27 @@ type PlaceCallRequest struct {
 	Purpose conversationmodel.Purpose `json:"purpose,omitempty" validate:"max=32"`
 	// TypeKey is the conversation type of the call, whose outcomes it can end with.
 	TypeKey string `json:"type_key,omitempty"`
+	// VoicemailAction is what the agent does on an answering machine:
+	// leave_message (say who called, never why; also "") or hang_up.
+	VoicemailAction string `json:"voicemail_action,omitempty" validate:"omitempty,oneof=leave_message hang_up"`
+	// DialerQueueItem is the queue item the call is placed for; nil for a
+	// call no queue placed. It is stored on the conversation's metadata
+	// under PlacedCallItemMetadataKey.
+	DialerQueueItem *PlacedCallItem `json:"dialer_queue_item,omitempty"`
+}
+
+// PlacedCallItemMetadataKey holds, on a conversation a queue placed, the
+// item it was placed for.
+const PlacedCallItemMetadataKey = "dialer_queue_item"
+
+// PlacedCallItem names a dialer queue item and the record it is about, so a
+// conversation can be traced back to both.
+type PlacedCallItem struct {
+	Id            string `json:"id" validate:"required,max=64"`
+	DialerQueueId string `json:"dialer_queue_id" validate:"max=64"`
+	EntitySlug    string `json:"entity_slug,omitempty" validate:"max=128"`
+	RecordId      string `json:"record_id,omitempty" validate:"max=128"`
+	DedupeKey     string `json:"dedupe_key,omitempty" validate:"max=255"`
 }
 
 // CallEligibilityRequest is the body of POST
